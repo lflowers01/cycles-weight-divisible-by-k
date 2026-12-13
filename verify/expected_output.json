@@ -1,0 +1,20 @@
+{
+  "status": "pass",
+  "k5_zmod3_zero_free_of_59049": 0,
+  "k5_minus_e_zmod3_zero_free_of_19683": 24,
+  "k4_zmod3_zero_free_of_729": 42,
+  "diamond_zmod3_zero_free_of_243": 72,
+  "dw_3part_joined_zmod3_zero_free_of_2187": 126,
+  "k23_plus_e_zmod3_zero_free_of_2187": 270,
+  "sharpness_family": {
+    "pairs_checked": 20,
+    "cycles_checked": 160500
+  },
+  "zmod4_stalls": {
+    "pure_edge_zmod4_stalls": 0,
+    "full_zmod4_r3_stalls": 384
+  },
+  "diwan_2k_minus_2_barriers": {
+    "barrier_instances_checked": 3
+  }
+}

@@ -1,0 +1,327 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/99c678e569c7c4c0772db297c5ddd5e4c9b6322e/schema/v0.4.schema.json
+version: "v0.4"
+
+project:
+  name: "Cycles of weight divisible by 3 at minimum degree 4 and parity-constrained abelian group extensions (arXiv:2407.01198)"
+  description: >-
+    Give a finite simple graph G integer vertex weights wv and integer edge weights we, and
+    define the weight of a simple cycle c as the sum of wv over its vertices plus the sum of
+    we over its edges (Arxiv2407_01198.cycleWeight). Ajit A. Diwan (arXiv:2407.01198v1, 2024,
+    Theorem 2) proved that minimum degree at least 2k - 1 forces a simple cycle of weight
+    divisible by k for every k >= 2 (settling k = 2 at minimum degree 3, previously formalized
+    in Lean 4 by @minimumnz in lefttosolve2/open-math-agents), showed via K_{k-1} vee T that
+    minimum degree k does not suffice (Sections 1 and 4), and asked in Question 2 whether
+    minimum degree k + 1 suffices for all k >= 2. This Lean 4 (v4.36.0, Mathlib v4.36.0)
+    development establishes: (1) the k = 3 case of Diwan's Question 2 at minimum degree 4 for
+    arbitrary integer vertex and edge weights (Arxiv2407_01198.exists_cycle_weight_dvd_three),
+    together with the combined 2 <= k <= 3 statement at minimum degree k + 1
+    (Arxiv2407_01198.exists_cycle_weight_dvd_le_three); (2) zero-sum simple cycles at minimum
+    degree |A| + 1 for pure edge weights in any finite elementary abelian 2-group A of order
+    |A| >= 2 (Arxiv2407_01198.exists_zero_edge_cycle_of_two_torsion); (3) the k = 4 case at
+    minimum degree 5 whenever all integer vertex weights are even
+    (Arxiv2407_01198.exists_cycle_weight_dvd_four_of_even_vertex_weights); and (4) Lean 4
+    formalizations of Diwan's general 2k - 1 theorem
+    (Arxiv2407_01198.exists_cycle_weight_dvd_of_two_mul_sub_one) and connected minimum-degree-k
+    counterexample family (Arxiv2407_01198.exists_arbitrarily_large_sharpness). Diwan's
+    Question 2 for k >= 4 with arbitrary integer vertex weights remains open.
+  authors:
+    - "Lucas Daniel Flowers"
+  responsible_maintainers:
+    - "Lucas Daniel Flowers"
+  license: "Apache-2.0"
+
+classification:
+  arxiv:
+    - "math.CO"
+  msc2020:
+    - "05C38"
+    - "05C22"
+    - "05C35"
+    - "20K01"
+
+sources:
+  - title: "Cycles of Weight Divisible by 3 at Minimum Degree 4 and Parity-Constrained Abelian Group Extensions"
+    authors:
+      - "Lucas Daniel Flowers"
+    id: "paper/cycles-weight-divisible-by-3.pdf"
+    type: "paper"
+    location: "paper/cycles-weight-divisible-by-3.pdf (LaTeX source paper/cycles-weight-divisible-by-3.tex): Theorem 1.1 (exists_cycle_weight_dvd_three), Corollary 1.2 (exists_cycle_weight_dvd_le_three), Theorem 1.3(i) (exists_zero_edge_cycle_of_two_torsion), Theorem 1.3(ii) (exists_cycle_weight_dvd_four_of_even_vertex_weights), and Theorem 1.4(i)-(ii) (exists_cycle_weight_dvd_of_two_mul_sub_one and exists_arbitrarily_large_sharpness)"
+    relationship: "formalizes"
+    author_endorsement: "participated"
+    note: >-
+      Companion research manuscript co-released inside this repository snapshot (13 December
+      2026; not a prior external publication) supplying the structural proofs for k = 3 at
+      minimum degree 4, elementary abelian 2-group edge weights at minimum degree |A| + 1,
+      and even-vertex-weight k = 4 at minimum degree 5, written with assistance from Google
+      Antigravity (gemini-4-carbon, Google DeepMind) under the direction of Lucas Daniel
+      Flowers. Staged for public GitHub release at the exact submitted commit SHA in
+      https://github.com/lflowers01/cycles-weight-divisible-by-k prior to Palomar intake and
+      registration.
+  - title: "Cycles of weight divisible by k"
+    authors:
+      - "Ajit A. Diwan"
+    id: "https://arxiv.org/abs/2407.01198v1"
+    type: "paper"
+    location: "Version v1 (1 July 2024): Section 1 (pp. 1-2), Section 3 Theorem 2 and Lemma 3 (pp. 8-13), and Section 4 Question 2 and sharpness construction (p. 14)"
+    relationship: "adapts"
+    author_endorsement: "not-contacted"
+    note: >-
+      Poses Question 2 (asking whether minimum degree k + 1 forces a cycle of weight divisible
+      by k for all k >= 2, resolved here for k = 3 in exists_cycle_weight_dvd_three and in the
+      even-vertex-weight k = 4 and pure-edge 2-torsion regimes), proves Theorem 2 and Lemma 3
+      establishing the minimum-degree 2k - 1 bound over any nontrivial finite abelian group of
+      order k >= 2 (formalized in exists_cycle_weight_dvd_of_two_mul_sub_one and supplying the
+      k = 2 branch of exists_cycle_weight_dvd_le_three), notes in Section 1 (p. 2) that even
+      vertex weights can be absorbed into incident edge weights, and gives in Sections 1 and 4
+      (p. 14) the connected K_{k-1} vee T family of minimum degree k avoiding cycles of weight
+      divisible by k (formalized in exists_arbitrarily_large_sharpness).
+  - title: "Divisible subdivisions"
+    authors:
+      - "Noga Alon"
+      - "Michael Krivelevich"
+    id: "https://doi.org/10.1002/jgt.22716"
+    type: "paper"
+    location: "Journal of Graph Theory 98(4) (2021), 623-629 (arXiv:2012.05112v3)"
+    relationship: "background"
+    author_endorsement: "n/a"
+    note: >-
+      Establishes clique-minor and complete-digraph thresholds forcing subdivisions and
+      directed cycles of weight divisible by q, motivating Diwan's undirected minimum-degree
+      Question 2 in arXiv:2407.01198v1.
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/e9d6584f46a23a9b04d3a5ad09071b6b5cc9f322/FormalConjectures/Arxiv/2407.01198/CyclesOfWeightDivisibleByK.lean"
+    relationship: "builds-on"
+    note: >-
+      Pinned Formal Conjectures statement module (git blob
+      691f5dc33cd408d1e65406c4ab35ded7f2dc4be2, SHA-256
+      4bb96ae817d2b1b1364e7750839831f92f985cdcc8eec1cb9d28a1ef5558f15f, added in commit
+      24a00e46d6c29e85bcae9db8e0b86bdc298aa118 / PR #10020 by Arav-Bhandari and Paul Lezeau).
+      Challenge.lean and Solution.lean copy its cycleWeight definition token-for-token inside
+      the flattened plain-ASCII namespace Arxiv2407_01198.
+  - id: "https://github.com/lefttosolve2/open-math-agents/blob/92c3293a61fb1d8421e2041250bb587ccbaf4d9d/reductions/arxiv-2407.01198.R1.lean"
+    relationship: "adapts"
+    note: >-
+      Credits @minimumnz for the prior Lean 4 proof of the |A| = 2 (k = 2, minDegree >= 3)
+      case (building on @max-otc's statement in statements/arxiv-2407.01198.lean, PR #68117;
+      an open unmerged PR #188331 by @dynamicwebpaige also treats |A| = 2) and for the K-free
+      Finset.exists_max_image vertex-deficit induction design (deficit_induction_z2) adapted in
+      our k = 2, 2k - 1, 2-torsion, and k = 3 proof modules. On open-math-agents main, leaf
+      goals OMA.R_arxiv_2407_01198_R1.H1 (minDegree >= 2|A| - 1 for |A| >= 3) and
+      OMA.R_arxiv_2407_01198_R1.H2 (|A| + 1 <= minDegree <= 2|A| - 2 for |A| >= 3) remain open.
+
+status:
+  scope: >-
+    comparator.json selects all six declarations in Solution.lean under namespace
+    Arxiv2407_01198 (with zero sorry and only standard axioms propext, Classical.choice, and
+    Quot.sound): (1) exists_cycle_weight_dvd_three, proving Diwan's Question 2 at k = 3 and
+    minimum degree >= 4 for arbitrary integer vertex and edge weights;
+    (2) exists_cycle_weight_dvd_le_three, combining the known k = 2 case (Diwan 2024 Theorem 2;
+    @minimumnz in open-math-agents) with k = 3 across 2 <= k <= 3 at minimum degree >= k + 1;
+    (3) exists_zero_edge_cycle_of_two_torsion, proving zero-sum simple cycles at minimum
+    degree >= |A| + 1 for pure edge weights in any finite elementary abelian 2-group A with
+    |A| >= 2 (coinciding with k = 2 at |A| = 2 and resolving |A| >= 4 below 2|A| - 1);
+    (4) exists_cycle_weight_dvd_four_of_even_vertex_weights, proving the k = 4 case at minimum
+    degree >= 5 when every vertex weight is even; (5) exists_cycle_weight_dvd_of_two_mul_sub_one,
+    formalizing Diwan's Theorem 2 (minimum degree >= 2k - 1 for all k >= 2); and
+    (6) exists_arbitrarily_large_sharpness, formalizing Diwan's connected K_{k-1} vee K_{1,m}
+    graphs of minimum degree k avoiding cycles of weight divisible by k. Unselected internal
+    modules under CyclesMod3/ (with zero sorry and zero native_decide across Solution.lean,
+    CyclesMod3/*.lean, and Audit.lean) additionally prove finite sharpness and proof-method barriers
+    (such as K_5 - e at 9 edges for k = 3 and the (K_{2k-4} + 2K_1) vee tK_1 barrier for Diwan's
+    (G, K) invariant at 2k - 2). Diwan's Question 2 for k >= 4 with unrestricted integer
+    vertex weights is not resolved here and remains open.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  main_results:
+    - declaration: "Arxiv2407_01198.exists_cycle_weight_dvd_three"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "Arxiv2407_01198.exists_cycle_weight_dvd_le_three"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "Arxiv2407_01198.exists_zero_edge_cycle_of_two_torsion"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "Arxiv2407_01198.exists_cycle_weight_dvd_four_of_even_vertex_weights"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "Arxiv2407_01198.exists_cycle_weight_dvd_of_two_mul_sub_one"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "Arxiv2407_01198.exists_arbitrarily_large_sharpness"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "gemini-4-carbon"
+      framework: "Google Antigravity (T3 Code)"
+      tool_setup: >-
+        Google Antigravity (gemini-4-carbon, Google DeepMind) running in T3 Code on Windows
+        under the direction of Lucas Daniel Flowers conducted candidate screening,
+        computational graph probing, structural proof construction, Lean 4 (v4.36.0)
+        formalization, companion manuscript preparation, and isolated read-only meaning and
+        submission-contract checks.
+    - method: "agent"
+      models:
+        - "gemini-4-neon"
+      framework: "Google Antigravity (T3 Code)"
+      tool_setup: >-
+        Google Antigravity (gemini-4-neon, Google DeepMind) performed two separate
+        read-only verification passes: an independent Phase P2 Layer-4 prior-art and
+        mathematical equivalence audit across Palomar, GitHub, LeftToSolve, arXiv, Pith,
+        Crossref, Zenodo, DataCite, and MathOverflow, and a Phase P9 pre-submission
+        editorial review of the assembled repository, metadata, standalone verifier, and
+        companion manuscript against Palomar policy.
+  notes: >-
+    AI assistance was material across candidate screening, computational experimentation,
+    structural proof discovery, Lean 4 formalization, manuscript drafting, prior-art
+    verification, and pre-submission editorial review. Lucas Daniel Flowers directed the
+    research, set the verification gates, and takes responsibility as the sole human author
+    and maintainer; no AI system is listed in project.authors or project.responsible_maintainers.
+
+fidelity:
+  divergences: >-
+    (1) Namespace flattening for export compatibility: upstream google-deepmind/formal-conjectures
+    places cycleWeight and exists_cycle_weight_dvd in the guillemet-escaped namespace
+    Arxiv.«2407.01198», which leanexport and Palomar's comparator target validator reject
+    because "2407.01198" contains a dot and leading-zero numeric segment; Challenge.lean and
+    Solution.lean flatten the enclosing namespace to plain ASCII Arxiv2407_01198 (matching
+    registered sibling Arxiv2605_02731) while keeping the definition of cycleWeight
+    character-for-character identical.
+    (2) Direct Mathlib imports in Challenge.lean: upstream's public import FormalConjecturesUtil
+    is replaced by three direct imports from Mathlib.Combinatorics.SimpleGraph.{Finite,Paths,
+    Connectivity.Connected} so Challenge.lean depends only on Lean core and Mathlib.
+    (3) Specialization, parity/group extensions, and baseline decomposition: upstream states the
+    full open conjecture exists_cycle_weight_dvd for all k >= 2 at k + 1 <= G.minDegree.
+    Because unrestricted k >= 4 with arbitrary integer vertex weights remains open,
+    Challenge.lean decomposes the formalized results into k = 3 (exists_cycle_weight_dvd_three),
+    unified 2 <= k <= 3 (exists_cycle_weight_dvd_le_three, where k = 2 is due to Diwan 2024
+    Theorem 2 and formalized by @minimumnz in open-math-agents), pure-edge elementary abelian
+    2-group weights at |A| + 1 <= G.minDegree (exists_zero_edge_cycle_of_two_torsion, omitting
+    vertex weights), even-vertex-weight k = 4 at 5 <= G.minDegree
+    (exists_cycle_weight_dvd_four_of_even_vertex_weights), and Diwan's known 2k - 1 and
+    minDegree = k baselines (exists_cycle_weight_dvd_of_two_mul_sub_one and
+    exists_arbitrarily_large_sharpness, the latter over Fin n : Type to avoid existential
+    quantification over Type*).
+    (4) Internal abelian-group generality versus integer divisibility: internal proof modules
+    work over arbitrary finite additive commutative groups [AddCommGroup A] via cycleWeightGroup,
+    then specialize to A = ZMod k and lift modulo-k zero sums back to integer divisibility
+    (k : ℤ) ∣ cycleWeight wv we c in the top-level Z-weighted theorems.
+    (5) Independent Solution module hierarchy: root Solution.lean directly imports the nine
+    internal proof modules CyclesMod3/*.lean without importing Challenge.lean (so Solution
+    builds independently of Challenge's sorry stubs), while Audit.lean additionally imports
+    CyclesMod3.ExtremalAndBarriers for companion finite-obstruction and barrier axiom checks.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Google Antigravity (gemini-4-carbon, isolated read-only Phase P3 meaning, contract, and Phase P5 skeptical audits)"
+    - "Google Antigravity (gemini-4-neon, independent Phase P2 Layer-4 prior-art audit and read-only Phase P9 pre-submission editorial review)"
+  notes: >-
+    Verified against Lean v4.36.0 and Mathlib v4.36.0 (rev fc4f59e577feb1a4956671bc04ac18aaaf8cd842)
+    with zero compiler warnings, Audit.lean #print axioms checks, leanchecker -v Challenge and
+    leanchecker -v Solution kernel replays (lean_gate.py), standalone pure-Python replay
+    (verify/verify_cycles_div_k.py), readme_check.py, Palomar submission_contract,
+    source_requirements, and load_comparator_config validators, Phase P2/P7 prior-art and
+    Phase P3/P5 semantic and skeptical audits, and read-only gemini-4-neon pre-submission
+    editorial review. No human peer review has taken place yet; beyond the cited
+    comparisons above, novelty across unindexed, private, or concurrent work is undetermined,
+    and no priority claim is made.
+
+alignment:
+  namespace: "Arxiv2407_01198"
+  statements:
+    - source: >-
+        Companion manuscript (paper/cycles-weight-divisible-by-3.pdf, Theorem 1.1) resolving
+        the k = 3 case of Ajit A. Diwan, arXiv:2407.01198v1, Section 4, Question 2: every
+        finite simple graph with minimum degree at least 4 and arbitrary integer vertex and
+        edge weights contains a simple cycle whose weight is divisible by 3.
+      lean: "Arxiv2407_01198.exists_cycle_weight_dvd_three"
+      module: "Solution"
+      status: "proved"
+    - source: >-
+        Companion manuscript (paper/cycles-weight-divisible-by-3.pdf, Corollary 1.2), unified
+        2 <= k <= 3 case of Diwan, arXiv:2407.01198v1, Question 2 at minimum degree k + 1
+        (combining k = 2 from Diwan 2024 Theorem 2 / @minimumnz in open-math-agents with k = 3
+        from Theorem 1.1).
+      lean: "Arxiv2407_01198.exists_cycle_weight_dvd_le_three"
+      module: "Solution"
+      status: "proved"
+    - source: >-
+        Companion manuscript (paper/cycles-weight-divisible-by-3.pdf, Theorem 1.3(i)),
+        elementary abelian 2-group pure-edge theorem: for any finite abelian group A of order
+        |A| >= 2 satisfying a + a = 0 for all a in A, every finite simple graph of minimum
+        degree at least |A| + 1 with edge weights in A contains a simple cycle of edge-sum 0.
+      lean: "Arxiv2407_01198.exists_zero_edge_cycle_of_two_torsion"
+      module: "Solution"
+      status: "proved"
+    - source: >-
+        Companion manuscript (paper/cycles-weight-divisible-by-3.pdf, Theorem 1.3(ii)),
+        even-vertex-weight k = 4 theorem (using the even-vertex edge absorption noted in Diwan,
+        arXiv:2407.01198v1, Section 1, p. 2): every finite simple graph of minimum degree at
+        least 5 with even integer vertex weights and arbitrary integer edge weights contains a
+        simple cycle of weight divisible by 4.
+      lean: "Arxiv2407_01198.exists_cycle_weight_dvd_four_of_even_vertex_weights"
+      module: "Solution"
+      status: "proved"
+    - source: >-
+        Ajit A. Diwan, arXiv:2407.01198v1 (1 July 2024), Section 3, Theorem 2 (pp. 8-13),
+        restated as Theorem 1.4(i) of paper/cycles-weight-divisible-by-3.pdf: for every
+        k >= 2, minimum degree at least 2k - 1 forces a simple cycle of weight divisible by k.
+      lean: "Arxiv2407_01198.exists_cycle_weight_dvd_of_two_mul_sub_one"
+      module: "Solution"
+      status: "proved"
+    - source: >-
+        Ajit A. Diwan, arXiv:2407.01198v1 (1 July 2024), Section 1 (p. 2) and Section 4
+        (p. 14), restated as Theorem 1.4(ii) and Proposition 4.2(i) of
+        paper/cycles-weight-divisible-by-3.pdf: for every k >= 2 and N, the connected join
+        K_{k-1} vee K_{1,m} on n >= N vertices has minimum degree k and integer weights
+        admitting no simple cycle of weight divisible by k.
+      lean: "Arxiv2407_01198.exists_arbitrarily_large_sharpness"
+      module: "Solution"
+      status: "proved"
+
+acknowledgements: >-
+  Mathlib (v4.36.0); Ajit A. Diwan and Noga Alon and Michael Krivelevich for the foundational
+  weighted-cycle problems and theorems; the Formal Conjectures authors (Arav-Bhandari, Paul
+  Lezeau, and bocowgill) for FormalConjectures/Arxiv/2407.01198/CyclesOfWeightDivisibleByK.lean;
+  @minimumnz and @max-otc (lefttosolve2/open-math-agents) for the prior Lean 4 reduction and
+  k = 2 proof; and Google Antigravity (gemini-4-carbon and gemini-4-neon, Google DeepMind).

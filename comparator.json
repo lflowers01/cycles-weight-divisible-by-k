@@ -1,0 +1,17 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Arxiv2407_01198.exists_cycle_weight_dvd_three",
+    "Arxiv2407_01198.exists_cycle_weight_dvd_le_three",
+    "Arxiv2407_01198.exists_zero_edge_cycle_of_two_torsion",
+    "Arxiv2407_01198.exists_cycle_weight_dvd_four_of_even_vertex_weights",
+    "Arxiv2407_01198.exists_cycle_weight_dvd_of_two_mul_sub_one",
+    "Arxiv2407_01198.exists_arbitrarily_large_sharpness"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

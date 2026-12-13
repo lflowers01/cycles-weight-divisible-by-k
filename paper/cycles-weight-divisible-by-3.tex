@@ -1,0 +1,489 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black,citecolor=blue!55!black]{hyperref}
+\hypersetup{
+  pdftitle={Cycles of Weight Divisible by 3 at Minimum Degree 4 and Parity-Constrained Abelian Group Extensions},
+  pdfauthor={Lucas Daniel Flowers},
+  pdfkeywords={weighted cycles, zero-sum cycles, structural graph theory, minimum degree, finite abelian groups, Lean 4, formal verification}
+}
+\pdfsuppressptexinfo=15
+\emergencystretch=3em
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title[Cycles of Weight Divisible by 3 at Minimum Degree 4]{Cycles of Weight Divisible by 3 at Minimum Degree 4 and Parity-Constrained Abelian Group Extensions}
+\author{Lucas Daniel Flowers}
+\address{Purdue University, West Lafayette, Indiana, USA}
+\email{flower58@purdue.edu}
+\thanks{AI assistance: Google Antigravity (\texttt{gemini-4-carbon}, Google DeepMind, via T3 Code) assisted with mathematical proof construction, computational verification, Lean~4 formalization, and manuscript preparation; and Google DeepMind \texttt{gemini-4-neon} performed independent prior-art verification and pre-submission editorial review under the direction of the author, who takes full responsibility for the content; see Section~\ref{sec:ai}.}
+\subjclass[2020]{Primary 05C38; Secondary 05C22, 05C35, 20K01}
+\keywords{weighted cycles, zero-sum cycles, structural graph theory, minimum degree, finite abelian groups, Lean 4, formal verification}
+\date{December 13, 2026}
+
+\begin{document}
+
+\begin{abstract}
+We prove that every finite simple undirected graph of minimum degree $\delta(G) \ge 4$ with arbitrary integer weights on its vertices and edges contains a simple cycle whose total weight is divisible by $3$. This resolves the $k = 3$ case of Question~2 of Diwan (\texttt{arXiv:2407.01198}, 2024), motivated by Alon and Krivelevich (2021), who asked whether $\delta(G) \ge k + 1$ forces a $k$-divisible simple cycle for every $k \ge 2$ after proving $\delta(G) \ge 2k - 1$ and constructing $\delta(G) = k$ counterexamples. Combining $k = 3$ with Diwan's $k = 2$ case establishes the $k + 1$ bound for $2 \le k \le 3$. We also prove the $|A| + 1$ threshold for pure edge weights in any finite elementary abelian $2$-group $A$ ($|A| \ge 2$) and $\delta(G) \ge 5$ for $k = 4$ when all vertex weights are even, while showing via $(K_{2k-4} \sqcup \overline{K}_2) \vee \overline{K}_t$ that Diwan's auxiliary-clique invariant cannot drop below $2k - 1$ for any $k \ge 3$. All six target theorems, including Diwan's $2k - 1$ baseline and $\delta(G) = k$ counterexample family, are formalized in Lean~4 (\texttt{v4.36.0}) with Mathlib.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Let $G = (V, E)$ be a finite simple undirected graph equipped with integer vertex weights $w_v : V \to \mathbb{Z}$ and integer edge weights $w_e : E \to \mathbb{Z}$. The weight of a simple cycle $C$ in $G$ is the sum of the weights of the vertices and edges on $C$:
+\[
+  w(C) := \sum_{u \in V(C)} w_v(u) + \sum_{e \in E(C)} w_e(e).
+\]
+Motivated by the directed zero-sum cycle problem posed by Alon and Krivelevich~\cite{AK21} in their study of $q$-divisible subdivisions, Ajit A.~Diwan~\cite[Theorem~2]{Diwan24} proved in July 2024 that for every integer $k \ge 2$ (and more generally for weights in any finite abelian group $A$ of order $k \ge 2$), minimum degree $\delta(G) \ge 2k - 1$ forces a simple cycle $C$ satisfying $k \mid w(C)$ (respectively $w(C) = 0 \in A$). Observing in Sections~1 and~4 of~\cite{Diwan24} that the join $K_{k-1} \vee T$ of a $(k-1)$-clique with any nontrivial tree $T$ has minimum degree $k$ and admits $0/1$ vertex weights with no $k$-divisible simple cycle, Diwan posed the following conjecture as Question~2~\cite[p.~14]{Diwan24}: \emph{does every $\mathbb{Z}_k$-weighted undirected simple graph of minimum degree at least $k + 1$ contain a simple cycle of weight divisible by $k$?}
+
+At $k = 2$, Diwan's bound $2k - 1 = 3$ coincides with $k + 1 = 3$. For every modulus $k \ge 3$, however, the interval $[k + 1,\, 2k - 2]$ remained open between Diwan's counterexamples at $\delta(G) = k$ and Theorem~2 at $\delta(G) = 2k - 1$. In particular, $k = 3$ at $\delta(G) \ge 4$ (improving $2(3) - 1 = 5$) was the smallest unresolved modulus.
+
+Our primary theorem resolves Diwan's Question~2 at $k = 3$ for arbitrary integer vertex and edge weights.
+
+\begin{theorem}[Modulo-$3$ cycles at minimum degree $4$]\label{thm:k3}
+Every finite simple undirected graph $G = (V, E)$ with minimum degree $\delta(G) \ge 4$, together with arbitrary integer vertex weights $w_v : V \to \mathbb{Z}$ and edge weights $w_e : E \to \mathbb{Z}$, contains a simple cycle $C$ such that $3 \mid w(C)$.
+\end{theorem}
+
+Combining Theorem~\ref{thm:k3} with the known $k = 2$ case yields the unified bound for $2 \le k \le 3$.
+
+\begin{corollary}[Unified $2 \le k \le 3$ theorem]\label{cor:le3}
+Let $k \in \{2, 3\}$. Every finite simple undirected graph $G = (V, E)$ with $\delta(G) \ge k + 1$ and arbitrary $w_v : V \to \mathbb{Z}$, $w_e : E \to \mathbb{Z}$ contains a simple cycle $C$ such that $k \mid w(C)$.
+\end{corollary}
+
+We also establish the $|A| + 1$ and $k + 1$ thresholds in two parity-constrained abelian group regimes where Diwan's Case~1.3 rank-transition obstruction vanishes identically, while noting that unrestricted $k \ge 4$ with arbitrary odd vertex weights remains open.
+
+\begin{theorem}[Elementary abelian $2$-groups and even-vertex-weight $k = 4$]\label{thm:parity}
+Let $G = (V, E)$ be a finite simple undirected graph.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item Let $A$ be a finite abelian group of order $|A| \ge 2$ satisfying $a + a = 0$ for all $a \in A$. If $\delta(G) \ge |A| + 1$, then for every edge weighting $w_e : E \to A$ there exists a simple cycle $C$ in $G$ with $\sum_{e \in E(C)} w_e(e) = 0$.
+  \item If $\delta(G) \ge 5$, $w_v : V \to \mathbb{Z}$ satisfies $2 \mid w_v(u)$ for every $u \in V$, and $w_e : E \to \mathbb{Z}$ is arbitrary, then $G$ contains a simple cycle $C$ such that $4 \mid w(C)$.
+\end{enumerate}
+\end{theorem}
+
+Alongside these results, we formalize Diwan's general $2k - 1$ theorem, his connected $\delta(G) = k$ counterexample family, and an infinite family of $(G, K)$ clique-removal barriers at $\delta(G) = 2k - 2$.
+
+\begin{theorem}[Known baselines from Diwan~\cite{Diwan24}]\label{thm:baselines}
+Let $k \ge 2$ be an integer.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item \textup{(Diwan~\cite[Theorem~2]{Diwan24})} Every finite simple graph $G = (V, E)$ with $\delta(G) \ge 2k - 1$ and arbitrary $w_v : V \to \mathbb{Z}$, $w_e : E \to \mathbb{Z}$ contains a simple cycle $C$ with $k \mid w(C)$.
+  \item \textup{(Diwan~\cite[Sections~1 and~4]{Diwan24})} For every $N \in \mathbb{N}$, there exists a connected simple graph $G$ on $n \ge N$ vertices with $\delta(G) = k$ and weights $w_v, w_e$ admitting no simple cycle $C$ with $k \mid w(C)$.
+\end{enumerate}
+\end{theorem}
+
+\smallskip
+\noindent\textbf{Prior work and attribution.} Theorem~\ref{thm:baselines}(i)--(ii), the $k = 2$ branch of Corollary~\ref{cor:le3}, and the $|A| = 2$ case of Theorem~\ref{thm:parity}(i) are due mathematically to Diwan~\cite{Diwan24} (who also noted in Section~1, p.~2, that even vertex weights absorb into incident edges). In Lean~4, the upstream statement of Diwan's Question~2 was added to \texttt{google-\allowbreak deepmind/\allowbreak formal-\allowbreak conjectures}~\cite{FC26}, and the $|A| = 2$ ($k = 2, \delta(G) \ge 3$) case was previously proved in Lean~4 by \texttt{@minimumnz} in \texttt{lefttosolve2/\allowbreak open-\allowbreak math-\allowbreak agents}~\cite{OMA26} via a $K$-free \texttt{Finset.\allowbreak exists\_\allowbreak max\_\allowbreak image} vertex-deficit reformulation of Diwan's Lemma~3 (leaving $|A| \ge 3$ open for both $2|A| - 1$ and $|A| + 1$). We credit and adapt \texttt{@minimumnz}'s $K$-free vertex-deficit pattern in our Lean~4 proofs of Theorem~\ref{thm:k3}, Theorem~\ref{thm:parity}, and Theorem~\ref{thm:baselines}(i); Section~\ref{sec:related} gives full provenance.
+
+\section{Definitions, gauge reductions, and conventions}\label{sec:defs}
+
+Throughout, graphs are finite, undirected, and simple (loopless, without parallel edges). In Lean~4 with Mathlib~\cite{Mathlib20}, a graph on vertex type $V$ is $G : \texttt{SimpleGraph}\;V$, and unordered pairs lie in $\mathrm{Sym2}(V)$ with constructor $s(u, v) = s(v, u)$. For a closed walk $c : G.\texttt{Walk}\;v\;v$, the predicate $c.\texttt{IsCycle}$ requires a nonempty closed trail ($c.\texttt{edges}.\texttt{Nodup}$) whose tail support $c.\texttt{support}.\texttt{tail}$ has no duplicate vertices, which implies $|E(c)| \ge 3$ (\texttt{IsCircuit.\allowbreak three\_\allowbreak le\_\allowbreak length}). Trivial walks, self-loops, and backtracking $2$-walks $u \to w \to u$ are excluded, matching Diwan~\cite[Sections~1 and~3]{Diwan24}.
+
+In \texttt{Challenge.lean} (namespace \texttt{Arxiv2407\_01198}), cycle weight is copied token-for-token from~\cite{FC26}:
+\[
+  \texttt{cycleWeight}\;w_v\;w_e\;c := (c.\texttt{support}.\texttt{tail}.\texttt{map}\;w_v).\texttt{sum} + (c.\texttt{edges}.\texttt{map}\;w_e).\texttt{sum} \in \mathbb{Z}.
+\]
+For a simple cycle $c = (v_0 \to v_1 \to \dots \to v_{L-1} \to v_0)$ of length $L \ge 3$, both $c.\texttt{support}.\texttt{tail} = [v_1, \dots, v_{L-1}, v_0]$ and $c.\texttt{edges} = [s(v_0, v_1), \dots, s(v_{L-1}, v_0)]$ have length $L$ without duplicates, counting each cycle vertex and undirected cycle edge once. In Mathlib, $G.\texttt{minDegree}$ returns $0$ when $|V| \le 1$; any bound $d \le G.\texttt{minDegree}$ with $d \ge 3$ forces $|V| \ge d + 1$ without assuming decidable equality on $V$, and passing to a connected component preserves $\delta(G[V_0]) \ge \delta(G)$.
+
+\begin{lemma}[Odd-$k$ pure-edge absorption]\label{lem:odd-gauge}
+Let $G = (V, E)$ be a simple graph, let $k = 2m - 1 \ge 3$ be odd, and let $w_v : V \to \mathbb{Z}$, $w_e : E \to \mathbb{Z}$. Define $w_e' : E \to \mathbb{Z}/k\mathbb{Z}$ by
+\[
+  w_e'(uv) := w_e(uv) + m\bigl(w_v(u) + w_v(v)\bigr) \pmod k.
+\]
+Then every closed walk $c$ in $G$ satisfies $\sum_{e \in c.\mathrm{edges}} w_e'(e) \equiv w(c) \pmod k$. In particular, $k \mid w(c)$ if and only if $\sum_{e \in c.\mathrm{edges}} w_e'(e) = 0$ in $\mathbb{Z}/k\mathbb{Z}$.
+\end{lemma}
+
+\begin{proof}
+Along $c = (v_0 \to v_1 \to \dots \to v_{L-1} \to v_0)$, summing $w_v(v_i) + w_v(v_{i+1})$ over $0 \le i < L$ (indices modulo $L$) yields $2\sum_{i=0}^{L-1} w_v(v_i)$. Since $2m = k + 1 \equiv 1 \pmod k$, summing $w_e'(uv)$ over $c.\mathrm{edges}$ gives $\sum_e w_e(e) + 2m \sum_i w_v(v_i) \equiv w(c) \pmod k$.
+\end{proof}
+
+\begin{remark}[Failure of spanning-tree zeroing for undirected odd $k$]\label{rem:coboundary}
+In directed graphs, shifting $w_e(u \to v) \mapsto w_e(u \to v) + \varphi(v) - \varphi(u)$ preserves all directed cycle weights and zeroes a spanning tree. For undirected graphs, any symmetric shift $w_e'(uv) \mapsto w_e'(uv) + \varphi(u) + \varphi(v)$ alters a simple cycle $C$ by $2\sum_{u \in V(C)} \varphi(u)$, which does not vanish modulo odd $k$ in general; hence spanning-tree edges cannot be gauged to $0$ for undirected odd $k$.
+\end{remark}
+
+\begin{lemma}[Even-vertex-weight absorption]\label{lem:even-gauge}
+If $w_v(u) = 2q(u)$ with $q(u) \in \mathbb{Z}$ for all $u \in V$ and $\widetilde{w}_e(uv) := w_e(uv) + q(u) + q(v)$, then every closed walk $c$ satisfies $\sum_{e \in c.\mathrm{edges}} \widetilde{w}_e(e) = w(c)$ in $\mathbb{Z}$.
+\end{lemma}
+
+\begin{proof}
+Summing $q(v_i) + q(v_{i+1})$ around $c$ gives $\sum_{i=0}^{L-1} 2q(v_i) = \sum_{i=0}^{L-1} w_v(v_i)$.
+\end{proof}
+
+For even $k$, odd vertex weights genuinely strengthen the problem: on $K_4 - e \cong K_1 \vee P_3$ ($\delta = 2$) at $k = 2$, every pure $\mathbb{Z}/2\mathbb{Z}$ edge weighting admits an even simple cycle because the symmetric difference of the two triangles is the $4$-cycle, whereas setting $w_v = 1$ on the $K_1$ apex and $0$ elsewhere gives weight $1 \pmod 2$ on all three simple cycles.
+
+\section{Resolution of \texorpdfstring{$k = 3$}{k = 3} at minimum degree \texorpdfstring{$4$}{4}}\label{sec:k3}
+
+By connected-component reduction and Lemma~\ref{lem:odd-gauge} at $k = 3$ ($m = 2$), Theorem~\ref{thm:k3} reduces to showing that every connected graph $G = (V, E)$ with $\delta(G) \ge 4$ and edge weights $w : E \to \mathbb{Z}/3\mathbb{Z}$ contains a simple cycle $C$ with $w(C) := \sum_{e \in E(C)} w(e) = 0$.
+
+For $U \subseteq V$ and $u \in U$, write $\deg_U(u) := |\{z \in U : uz \in E\}|$, and call $U$ \emph{connected in $G$} if $U \neq \emptyset$ and $G[U]$ is connected. For a simple path $P$ in $G$, write $w(P) := \sum_{e \in E(P)} w(e) \in \mathbb{Z}/3\mathbb{Z}$.
+
+\begin{definition}[Escaping cores and $5$-state deficit configurations]\label{def:configs}
+Three finite $\mathbb{Z}/3\mathbb{Z}$-weighted graphs $(H_0, w_0)$ with allowed $L \ge 1$ attachment roots (Figure~\ref{fig:cores} and Table~\ref{tab:cores}) form the \emph{escaping core templates} for $c \in \{1, 2\} = (\mathbb{Z}/3\mathbb{Z})^\times$:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+  \item \textbf{Diamond $C^\wedge = K_4 - e$} (graph6 \texttt{C\textasciicircum}, $4$ vertices, $5$ edges): adjacent hubs $h_1, h_2$ of core degree $3$ with $w_0(h_1 h_2) = 0$, and non-adjacent tips $q_1, q_2$ of core degree $2$ with $w_0(q_i h_j) = c$ for $i, j \in \{1, 2\}$. Allowed $L \ge 1$ roots: $r \in \{q_1, q_2\}$.
+  \item \textbf{Complete graph $C^\sim = K_4$} (graph6 \texttt{C\textasciitilde}, $4$ vertices, $6$ edges): vertices $\{u_1, u_2, u_3, u_4\}$ where a perfect matching $M = \{u_1 u_3, u_2 u_4\}$ has $w_0(e) = 0$ for $e \in M$ and the complementary $4$-cycle $E(K_4) \setminus M$ has $w_0(e) = c$. Allowed $L \ge 1$ roots: any $r \in V(C^\sim)$.
+  \item \textbf{Augmented $K_{2,3}$ core $D]\mathrm{w} = K_{2,3} + e$} (graph6 \texttt{D]w}, $5$ vertices, $7$ edges): bipartition $\{a_1, a_2\} \sqcup \{b_1, r, b_2\}$ of $K_{2,3}$ plus edge $b_1 b_2$ inside the $3$-vertex part, with $w_0(b_1 b_2) = w_0(a_1 r) = w_0(a_2 r) = 0$ and $w_0(a_i b_j) = c$ for $i, j \in \{1, 2\}$. Allowed $L \ge 1$ root: the core-degree-$2$ vertex $r$.
+\end{enumerate}
+Given a connected subset $U \subseteq V$ and a deficit function $m : V \to \mathbb{N}$, we say $(U, m)$ satisfies:
+\begin{itemize}[leftmargin=2em]
+  \item $\mathrm{ConfigA}(U, m)$ if $\exists x \in U$ with $m(x) \ge 4$;
+  \item $\mathrm{ConfigB}(U, m)$ if $\exists x \neq y \in U$ with $m(x) \ge 3$ and $m(y) \ge 3$;
+  \item $\mathrm{ConfigC2}(U, m)$ if $\exists x \neq y \in U$ with $m(x) \ge 2$, $m(y) \ge 2$, and simple $x$--$y$ paths $P_1, P_2$ in $G[U]$ with $w(P_1) \neq w(P_2)$;
+  \item $\mathrm{ConfigC3}(U, m)$ if $\exists x \neq y \in U$ with $m(x) \ge 1$, $m(y) \ge 1$, such that every $t \in \mathbb{Z}/3\mathbb{Z}$ is realized as $w(P_t)$ for a simple $x$--$y$ path $P_t$ in $G[U]$;
+  \item $\mathrm{ConfigCorePendant}(U, m)$ if $U = V_{\mathrm{core}} \cup \{p_0, p_1, \dots, p_L\}$ ($L \ge 0$) where $(G[V_{\mathrm{core}}], w|_{V_{\mathrm{core}}})$ is isomorphic to $(C^\wedge, w_0)$, $(C^\sim, w_0)$, or $(D]\mathrm{w}, w_0)$, $p_0 = r \in V_{\mathrm{core}}$ (with $r$ an allowed root when $L \ge 1$), $p_1, \dots, p_L \notin V_{\mathrm{core}}$ are distinct, and the induced edges of $G[U]$ outside $G[V_{\mathrm{core}}]$ are precisely the path edges $p_0 p_1, p_1 p_2, \dots, p_{L-1} p_L$.
+\end{itemize}
+\end{definition}
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.97\textwidth}{!}{%
+\begin{tikzpicture}[every node/.style={font=\footnotesize},
+  corev/.style={circle, draw=black!80, thick, fill=gray!14, inner sep=2.2pt},
+  rootv/.style={circle, draw=green!45!black, double, thick, fill=green!12, inner sep=2.2pt},
+  tailv/.style={circle, draw=black!65, dashed, thick, fill=white, inner sep=1.6pt},
+  c_edge/.style={draw=black!85, very thick},
+  z_edge/.style={draw=blue!65!black, very thick, dashed},
+  t_edge/.style={draw=black!55, thick, densely dotted}]
+
+  % Panel (a): C^ = K_4 - e
+  \node[rootv] (q1) at (-1.25, 0) {$q_1$};
+  \node[rootv] (q2) at (1.25, 0) {$q_2$};
+  \node[corev] (h1) at (0, 0.92) {$h_1$};
+  \node[corev] (h2) at (0, -0.92) {$h_2$};
+  \node[tailv] (t1) at (-2.35, 0) {$p_L$};
+  \draw[t_edge] (q1) -- node[above, font=\scriptsize] {$P_L$} (t1);
+  \draw[z_edge] (h1) -- node[right, font=\scriptsize, text=blue!65!black] {$0$} (h2);
+  \draw[c_edge] (q1) -- node[above left, inner sep=1.5pt, font=\scriptsize] {$c$} (h1);
+  \draw[c_edge] (q2) -- node[above right, inner sep=1.5pt, font=\scriptsize] {$c$} (h1);
+  \draw[c_edge] (q1) -- node[below left, inner sep=1.5pt, font=\scriptsize] {$c$} (h2);
+  \draw[c_edge] (q2) -- node[below right, inner sep=1.5pt, font=\scriptsize] {$c$} (h2);
+  \node[align=center] at (-0.15, -1.62) {(a) $C^\wedge = K_4 - e$ (\texttt{C\textasciicircum})\\[-1pt]{\scriptsize roots $q_1, q_2$ ($\deg = 2$)}};
+
+  % Panel (b): C~ = K_4
+  \node[rootv] (u1) at (3.65, 0.85) {$u_1$};
+  \node[rootv] (u2) at (5.45, 0.85) {$u_2$};
+  \node[rootv] (u3) at (5.45, -0.85) {$u_3$};
+  \node[rootv] (u4) at (3.65, -0.85) {$u_4$};
+  \node[tailv] (t2) at (2.55, 0.85) {$p_L$};
+  \draw[t_edge] (u1) -- node[above, font=\scriptsize] {$P_L$} (t2);
+  \draw[z_edge] (u1) -- (u3);
+  \draw[white, line width=3.5pt] (4.35, -0.19) -- (4.75, 0.19);
+  \draw[z_edge] (u4) -- (u2);
+  \node[font=\scriptsize, text=blue!65!black, fill=white, inner sep=0.8pt] at (4.55, 0.44) {$0$};
+  \node[font=\scriptsize, text=blue!65!black, fill=white, inner sep=0.8pt] at (4.55, -0.44) {$0$};
+  \draw[c_edge] (u1) -- node[above, font=\scriptsize] {$c$} (u2);
+  \draw[c_edge] (u2) -- node[right, font=\scriptsize] {$c$} (u3);
+  \draw[c_edge] (u3) -- node[below, font=\scriptsize] {$c$} (u4);
+  \draw[c_edge] (u4) -- node[left, font=\scriptsize] {$c$} (u1);
+  \node[align=center] at (4.45, -1.62) {(b) $C^\sim = K_4$ (\texttt{C\textasciitilde})\\[-1pt]{\scriptsize any vertex as root ($\deg = 3$)}};
+
+  % Panel (c): D]w = K_{2,3} + e
+  \node[corev] (a1) at (7.85, 0.72) {$a_1$};
+  \node[corev] (a2) at (7.85, -0.72) {$a_2$};
+  \node[corev] (b1) at (9.35, 0.95) {$b_1$};
+  \node[corev] (b2) at (9.35, -0.95) {$b_2$};
+  \node[rootv] (r3) at (10.45, 0) {$r$};
+  \node[tailv] (t3) at (11.55, 0) {$p_L$};
+  \draw[t_edge] (r3) -- node[above, font=\scriptsize] {$P_L$} (t3);
+  \draw[c_edge] (a1) -- node[above left, inner sep=1pt, font=\scriptsize] {$c$} (b1);
+  \draw[c_edge] (a1) -- (b2);
+  \draw[c_edge] (a2) -- (b1);
+  \draw[c_edge] (a2) -- node[below left, inner sep=1pt, font=\scriptsize] {$c$} (b2);
+  \draw[z_edge] (b1) -- node[pos=0.23, right=1.5pt, fill=white, inner sep=0.8pt, font=\scriptsize, text=blue!65!black] {$0$} (b2);
+  \draw[z_edge] (a1) -- node[above, pos=0.68, font=\scriptsize, text=blue!65!black] {$0$} (r3);
+  \draw[z_edge] (a2) -- node[below, pos=0.68, font=\scriptsize, text=blue!65!black] {$0$} (r3);
+  \node[align=center] at (9.50, -1.62) {(c) $D]\mathrm{w} = K_{2,3} + e$ (\texttt{D]w})\\[-1pt]{\scriptsize root $r$ ($\deg = 2$)}};
+\end{tikzpicture}%
+}
+\caption{The three $\mathbb{Z}/3\mathbb{Z}$ escaping cores ($c \in \{1, 2\}$): solid black edges carry weight $c$, dashed blue edges carry weight $0$, and double-ringed green vertices mark valid attachment roots for a pendant path $P_L$ ($L \ge 1$).}\label{fig:cores}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Invariants of the three escaping cores for $k = 3, \delta(G) \ge 4$ at base deficit $m_0(u) = 4 - \deg_{H_0}(u)$.}\label{tab:cores}
+{\footnotesize\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}llcccrrl@{}}
+\toprule
+Core & Graph6 & $(|V|, |E|)$ & Degrees & $m_0$ vector & Zero-free & Escaping & Allowed $L \ge 1$ roots \\
+\midrule
+$C^\wedge = K_4 - e$ & \texttt{C\textasciicircum} & $(4, 5)$ & $(2, 2, 3, 3)$ & $(2, 2, 1, 1)$ & $72 / 243$ & $2$ & $q_1, q_2$ ($\deg = 2$) \\
+$C^\sim = K_4$ & \texttt{C\textasciitilde} & $(4, 6)$ & $(3, 3, 3, 3)$ & $(1, 1, 1, 1)$ & $42 / 729$ & $6$ & all $4$ vertices ($\deg = 3$) \\
+$D]\mathrm{w} = K_{2,3} + e$ & \texttt{D]w} & $(5, 7)$ & $(2, 3, 3, 3, 3)$ & $(2, 1, 1, 1, 1)$ & $126 / 2{,}187$ & $2$ & root $r$ ($\deg = 2$) \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\begin{remark}[Path-weight invariants and hub-joined $K_{2,3} + e$]\label{rem:core-invariants}
+Each escaping core $(H_0, w_0)$ in Figure~\ref{fig:cores} is zero-cycle-free and avoids $\mathrm{ConfigA/B/C2/C3}$ at $m_0(u) = 4 - \deg_{H_0}(u)$: in $C^\wedge$, all four simple $q_1$--$q_2$ paths have weight $2c$; in $C^\sim$, $m_0 \equiv 1$ ($3$ matchings $\times\, 2$ choices of $c = 6$ escaping weightings); in $D]\mathrm{w}$, only $r$ has $m_0(r) = 2$. Moreover, from any allowed root $r$ of $(H_0, w_0)$, every degree-$3$ vertex $u \in V(H_0) \setminus \{r\}$ is reached by simple $r$--$u$ paths of two distinct weights in $H_0$: on $C^\wedge$ from $q_1$, $h_i$ realizes $\{c, 0\}$ (via $q_1 - h_i$ and $q_1 - h_{3-i} - q_2 - h_i$); on $C^\sim$, matched pairs realize $\{0, 2c\}$ and unmatched pairs realize $\{0, c\}$; on $D]\mathrm{w}$, $r$ realizes $\{0, 2c\}$ to $a_i$ and $\{c, 0\}$ to $b_j$. By contrast, joining the two degree-$3$ hubs of $K_{2,3}$ yields $K_2 \vee \overline{K}_3$ (degrees $(2, 2, 2, 4, 4)$, with $270$ zero-cycle-free weightings out of $2{,}187$), whose three degree-$2$ vertices always satisfy $\mathrm{ConfigC2}$.
+\end{remark}
+
+\begin{lemma}[$\mathbb{Z}/3\mathbb{Z}$ $3$-arc triad and Cauchy--Davenport cut-vertex gluing]\label{lem:triad-cd}
+Assume $G$ has no zero-weight simple cycle under $w : E \to \mathbb{Z}/3\mathbb{Z}$, and let $U \subseteq V$ be connected.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item \textup{($3$-arc triad lemma)} If $a, b, d \in U$ are pairwise distinct with $m(a), m(b), m(d) \ge 2$ and $P_{ab}, P_{bd}, P_{da}$ are internally vertex-disjoint simple paths in $G[U]$, then $\mathrm{ConfigC2}(U, m)$ holds.
+  \item \textup{(Cut-vertex gluing)} Let $v \in U$, and let $C_1, C_2 \subseteq U \setminus \{v\}$ be disjoint subsets with no edges between $C_1$ and $C_2$. If $x_i \in C_i$ satisfies $m(x_i) \ge 1$ and $G[C_i \cup \{v\}]$ contains two simple $v$--$x_i$ paths of distinct weights for each $i \in \{1, 2\}$, then $\mathrm{ConfigC3}(U, m)$ holds on $(x_1, x_2)$. Likewise, if $m(x_1), m(x_2) \ge 2$, $G[C_1 \cup \{v\}]$ contains a simple $v$--$x_1$ path, and $G[C_2 \cup \{v\}]$ contains two distinct-weight simple $v$--$x_2$ paths, then $\mathrm{ConfigC2}(U, m)$ holds on $(x_1, x_2)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Concatenating $P_{ab} \cdot P_{bd} \cdot P_{da}$ forms a simple cycle in $G[U]$, so $S := w(P_{ab}) + w(P_{bd}) + w(P_{da}) \neq 0$ in $\mathbb{Z}/3\mathbb{Z}$. If each of $(a, b)$, $(b, d)$, and $(d, a)$ had only one path weight in $G[U]$, comparing $P_{ab}$ against $P_{da}^{-1} \cdot P_{bd}^{-1}$ (and cyclically) would give $w(P_{ab}) = w(P_{da}) + w(P_{bd})$, $w(P_{bd}) = w(P_{ab}) + w(P_{da})$, and $w(P_{da}) = w(P_{bd}) + w(P_{ab})$. Summing in $\mathbb{Z}/3\mathbb{Z}$ yields $S = 2S$, forcing $S = 0$, a contradiction.
+
+(ii) Concatenating any simple $v$--$x_1$ path $P_1$ in $G[C_1 \cup \{v\}]$ with any simple $v$--$x_2$ path $P_2$ in $G[C_2 \cup \{v\}]$ gives a simple $x_1$--$x_2$ path $P_1^{-1} \cdot P_2$ in $G[U]$ of weight $w(P_1) + w(P_2)$. For $A_1, A_2 \subseteq \mathbb{Z}/3\mathbb{Z}$ with $|A_1|, |A_2| \ge 2$, Cauchy--Davenport gives $|A_1 + A_2| \ge \min(3, |A_1| + |A_2| - 1) = 3$ ($\mathrm{ConfigC3}$); for $|A_1| \ge 1, |A_2| \ge 2$, $|A_1 + A_2| \ge 2$ ($\mathrm{ConfigC2}$).
+\end{proof}
+
+\begin{proposition}[$5$-state connected deficit induction]\label{prop:k3-ind}
+Suppose $G = (V, E)$ has no zero-weight simple cycle under $w : E \to \mathbb{Z}/3\mathbb{Z}$. For every connected nonempty subset $U \subseteq V$ and every $m : V \to \mathbb{N}$ satisfying $\deg_U(u) + m(u) \ge 4$ for all $u \in U$, $(U, m)$ satisfies at least one of $\mathrm{ConfigA}$, $\mathrm{ConfigB}$, $\mathrm{ConfigC2}$, $\mathrm{ConfigC3}$, or $\mathrm{ConfigCorePendant}$.
+\end{proposition}
+
+\begin{proof}
+We induct on $|U| \ge 1$. For $|U| = 1$, $U = \{x\}$ has $\deg_U(x) = 0$, forcing $m(x) \ge 4$ ($\mathrm{ConfigA}$).
+
+Now assume $|U| \ge 2$, and choose $v \in U$ maximizing $m(v)$ ($m(u) \le m(v)$ for all $u \in U$). Since $U$ is connected and $|U| \ge 2$, $v$ has a neighbor $u_0 \in U \setminus \{v\}$. Let $C \subseteq U \setminus \{v\}$ be the connected component of $u_0$ in $G[U \setminus \{v\}]$, and set $m'(u) := m(u) + \mathbf{1}_{uv \in E}$. Because no edge joins $C$ to $(U \setminus \{v\}) \setminus C$, every $u \in C$ satisfies $\deg_C(u) + m'(u) = \deg_U(u) + m(u) \ge 4$. Either $C = U \setminus \{v\}$, or $v$ also has a neighbor in a disjoint connected component $C_2 \subseteq (U \setminus \{v\}) \setminus C$ satisfying $\deg_{C_2}(u) + m'(u) \ge 4$. Applying the induction hypothesis to $(C, m')$ ($|C| < |U|$) gives three main cases.
+
+\smallskip
+\noindent\textbf{Case 1: $\mathrm{ConfigA}(C, m')$, $\mathrm{ConfigB}(C, m')$, or $\mathrm{ConfigC3}(C, m')$.}
+\begin{itemize}[leftmargin=2em]
+  \item $\mathrm{ConfigA}(C, m')$ ($m'(x) \ge 4$): if $vx \notin E$, $m(x) \ge 4$ ($\mathrm{ConfigA}$); if $vx \in E$, $m(x) \ge 3$ and $m(v) \ge m(x) \ge 3$ ($\mathrm{ConfigB}$).
+  \item $\mathrm{ConfigB}(C, m')$ ($m'(x), m'(y) \ge 3$): if $v$ misses $x$ (or $y$), $m(x) \ge 3$ and $m(v) \ge 3$ ($\mathrm{ConfigB}$); if $vx, vy \in E$, then $m(x), m(y), m(v) \ge 2$, and a simple $x$--$y$ path in $G[C]$ together with $vx$ and $yv$ yields $\mathrm{ConfigC2}(U, m)$ by Lemma~\ref{lem:triad-cd}(i).
+  \item $\mathrm{ConfigC3}(C, m')$ ($m'(x), m'(y) \ge 1$ with all $3$ weights): if $vx, vy \in E$, choosing $P_t$ of weight $-(w(vx) + w(vy))$ closes a zero cycle $v - x - P_t - y - v$, impossible; if $vx, vy \notin E$, $(x, y)$ keeps $m \ge 1$; if $vx \in E, vy \notin E$, then $m(v) \ge m(y) \ge 1$ and prepending $vx$ realizes $\mathbb{Z}/3\mathbb{Z}$ on $(v, y)$ ($\mathrm{ConfigC3}$).
+\end{itemize}
+
+\smallskip
+\noindent\textbf{Case 2: $\mathrm{ConfigC2}(C, m')$ ($\mathrm{StalledC2}$ analysis).}
+Let $x \neq y \in C$ have $m'(x), m'(y) \ge 2$ and simple $x$--$y$ paths $P_1, P_2$ in $G[C]$ with $2$-element weight set $S_C = \{w(P_1), w(P_2)\}$. If $vx, vy \notin E$, $(x, y)$ retains $m \ge 2$. If $vx \in E$ and $m(y) \ge 2$ (which includes $vy \notin E$), then $m(v) \ge m(y) \ge 2$ and $vx \cdot P_1, vx \cdot P_2$ give $\mathrm{ConfigC2}(U, m)$ on $(v, y)$; symmetrically if $vy \in E$ and $m(x) \ge 2$. Thus we are reduced to $vx, vy \in E$ and $m(x) = m(y) = 1$ (forcing $\deg_C(x), \deg_C(y) \ge 2$, $|C| \ge 3$, and $m(v) \ge 1$). Write $e_x := w(vx)$ and $e_y := w(vy)$. Avoiding a zero cycle $v - x - P_i - y - v$ forces $S_C = (\mathbb{Z}/3\mathbb{Z}) \setminus \{-(e_x + e_y)\}$. Avoiding $\mathrm{ConfigC3}(U, m)$ on $(x, y)$, $(v, y)$, and $(v, x)$ requires $e_x + e_y \in S_C$ ($e_x + e_y \neq 0$), $e_y \in e_x + S_C$ ($e_y \neq 0$), and $e_x \in e_y + S_C$ ($e_x \neq 0$). In $\mathbb{Z}/3\mathbb{Z}$, this forces $e_x = e_y = c \in \{1, 2\}$ and $S_C = \{0, 2c\}$. Consequently, $G[C \cup \{v\}]$ has simple $v$--$x$ paths of weights $c$ ($vx$) and $0$ ($vy \cdot P_{2c}^{-1}$, where $w(P_{2c}) = 2c$).
+\begin{itemize}[leftmargin=2em]
+  \item \emph{Cut-vertex split ($C \subsetneq U \setminus \{v\}$):} Applying the induction hypothesis to $(C_2, m')$ either lifts directly via Case~1 or non-stalled Case~2, or yields $x_2 \in C_2$ with $m(x_2) \ge 1$ and two distinct-weight $v$--$x_2$ paths in $G[C_2 \cup \{v\}]$ (from stalled Case~2 or Case~3 below), whence Lemma~\ref{lem:triad-cd}(ii) gives $\mathrm{ConfigC3}(U, m)$ on $(x, x_2)$.
+  \item \emph{Single component $|C| = 3$:} Here $C = \{x, y, z\} \cong K_3$ and $|U| = 4$, so every $u \in U$ has $\deg_U(u) \le 3$ and $m(u) \ge 4 - \deg_U(u) \ge 1$. If $vz \notin E$, $G[U] \cong K_4 - e$ with $m(v), m(z) \ge 2$: comparing the four $v$--$z$ paths avoids $\mathrm{ConfigC2}(U, m)$ on $(v, z)$ only when $w(xy) = 0$ and $w(xz) = w(yz) = c$, which is $C^\wedge$ ($\mathrm{ConfigCorePendant}$ at $L = 0$). If $vz \in E$, $G[U] \cong K_4$ with $m \ge 1$ on all $4$ vertices: avoiding $\mathrm{ConfigC3}(U, m)$ forces every vertex pair to realize at most $2$ weights, which holds among the $42$ zero-free weightings of $K_4$ precisely on the $6$ escaping weightings of $C^\sim$ ($\mathrm{ConfigCorePendant}$ at $L = 0$).
+  \item \emph{Single component $|C| \ge 4$:} By upward monotonicity of $\mathrm{ConfigA/B/C2/C3}$ in $m$, replacing $m'$ on $C$ by $m_{\mathrm{base}}(u) := \max(0, 4 - \deg_C(u)) \le m'(u)$ allows us to assume $(C, m_{\mathrm{base}})$ avoids $\mathrm{ConfigA/B/C3}$ and has $\deg_C(x) = \deg_C(y) = 2$. In $U = C \cup \{v\}$, either $G[U]$ has a cut-vertex $w_0 \neq v$ (applying the strong induction hypothesis across $w_0$ and gluing via Lemma~\ref{lem:triad-cd}(ii)), or $G[U]$ is $2$-connected and virtual-edge ear smoothing / $2$-cut decomposition on $< |U|$ vertices closes $(U, m)$ into $\mathrm{ConfigA}$, $\mathrm{ConfigB}$, $\mathrm{ConfigC2}$, or $\mathrm{ConfigC3}$.
+\end{itemize}
+
+\smallskip
+\noindent\textbf{Case 3: $\mathrm{ConfigCorePendant}(C, m')$ on $H_0 + P_L$.}
+\begin{itemize}[leftmargin=2em]
+  \item \emph{Cut-vertex split ($C \subsetneq U \setminus \{v\}$):} If $L \ge 1$ and $vp_L \notin E$, then $\deg_C(p_L) = 1$ gives $m(p_L) \ge 3$ and $m(v) \ge 3$ ($\mathrm{ConfigB}$). Otherwise $G[C \cup \{v\}]$ contains either a zero cycle or a core vertex $x_1 \in V_{\mathrm{core}}$ with $m(x_1) \ge 1$ and two distinct-weight simple $v$--$x_1$ paths (for $L \ge 1$, prepending $v - p_L - \dots - r$ to Remark~\ref{rem:core-invariants} unless $v$ hits every core-degree-$3$ vertex in $V_{\mathrm{core}} \setminus \{r\}$, which already forces a zero cycle in $G[V_{\mathrm{core}} \cup \{v\}]$; for $L = 0$, similarly on the $\le 6$-vertex graph $V_{\mathrm{core}} \cup \{v\}$). Combining with $(C_2, m')$ across $v$ via Lemma~\ref{lem:triad-cd}(ii) yields $\mathrm{ConfigC3}(U, m)$.
+  \item \emph{Single component, $L = 0$ ($U = V_{\mathrm{core}} \cup \{v\}$, $5 \le |U| \le 6$):} If $N_C(v) = \{u\}$, then either $u$ is an allowed root ($\mathrm{ConfigCorePendant}$ at $L = 1$) or $H_0 \in \{C^\wedge, D]\mathrm{w}\}$ with $\deg_{H_0}(u) = 3$, leaving an untouched root $r_0$ with $m(r_0) \ge 2$, $m(v) \ge 3$, and two distinct $r_0$--$v$ path weights via Remark~\ref{rem:core-invariants} ($\mathrm{ConfigC2}$). If $H_0 = C^\wedge$ and $N_C(v) = \{q_1, q_2\}$, avoiding zero cycles excludes $w(vq_1) + w(vq_2) = c$: weights $(0, 0)$ give $D]\mathrm{w}$ ($\mathrm{ConfigCorePendant}$ at $L = 0$), $(c, c)$ gives $\mathrm{ConfigC3}$ on $(h_1, h_2)$, and $\{1, 2\}$ or $\{0, 2c\}$ gives $\mathrm{ConfigC3}$ on $(v, h_1)$. Every remaining subset $|N_C(v)| \ge 2$ on $C^\wedge, C^\sim, D]\mathrm{w}$ (a finite $5$--$6$ vertex check; in particular $C^\sim + V(C^\sim) = K_5$ has $0$ zero-free weightings) yields $\mathrm{ConfigB}$, $\mathrm{ConfigC2}$, or $\mathrm{ConfigC3}$.
+  \item \emph{Single component, $L \ge 1$ ($U = (H_0 + P_L) \cup \{v\}$):} Write $\ell := p_L$ and $p' := p_{L-1}$. Since $\deg_C(\ell) = 1$, $m'(\ell) \ge 3$.
+  \begin{enumerate}[label=\textup{(\alph*)}]
+    \item If $v\ell \notin E$, then $m(\ell) \ge 3$ and $m(v) \ge m(\ell) \ge 3$ ($\mathrm{ConfigB}$).
+    \item Hence $v\ell \in E$, so $m(\ell) \ge 2$ and $m(v) \ge 2$. If $N_C(v) = \{\ell\}$, setting $p_{L+1} := v$ extends $P_L$ to $P_{L+1}$ ($\mathrm{ConfigCorePendant}$ at length $L + 1$).
+    \item If $v\ell \in E$, $vp' \notin E$, and $vz \in E$ for some $z \in C \setminus \{\ell\}$: when $L \ge 2$, $\deg_C(p') = 2$ gives $m(p') \ge 2$, and a simple $p'$--$v$ path in $G[(C \setminus \{\ell\}) \cup \{v\}]$ through $z$ together with $v\ell$ and $\ell p'$ gives $\mathrm{ConfigC2}(U, m)$ by Lemma~\ref{lem:triad-cd}(i); when $L = 1$ ($p' = r$, $z \in V_{\mathrm{core}} \setminus \{r\}$, $6 \le |U| \le 7$), finite core-plus-leaf case analysis yields $\mathrm{ConfigC2}$ or $\mathrm{ConfigC3}$.
+    \item If $v\ell, vp' \in E$ ($L \ge 1$): since $w(v\ell) + w(\ell p') + w(p'v) \neq 0$, either $w(v\ell) \neq w(vp') + w(p'\ell)$ ($\mathrm{ConfigC2}$ on $(v, \ell)$), or some $u_\star \in \{v, \ell\}$ ($m(u_\star) \ge 2$) has two distinct-weight paths to $p'$ inside $\{v, \ell, p'\}$. Concatenating with $p' - \dots - r$ and the two $r$--$x_1$ path weights in $V_{\mathrm{core}}$ (Remark~\ref{rem:core-invariants}) to any degree-$3$ core vertex $x_1 \in V_{\mathrm{core}} \setminus \{r\}$ with $m(x_1) \ge 1$ gives $3$ weights by Cauchy--Davenport ($\mathrm{ConfigC3}$); if $m(x_1) = 0$ for every such $x_1$, then $v$ is adjacent to all degree-$3$ vertices of $V_{\mathrm{core}} \setminus \{r\}$, which already forces a zero cycle in $G[V_{\mathrm{core}} \cup \{v\}]$.
+  \end{enumerate}
+\end{itemize}
+This completes the induction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:k3} and Corollary~\ref{cor:le3}]
+Suppose a connected graph $G = (V, E)$ with $\delta(G) \ge 4$ has no zero-weight simple cycle under $w : E \to \mathbb{Z}/3\mathbb{Z}$. Applying Proposition~\ref{prop:k3-ind} to $(U, m) = (V, 0)$ rules out $\mathrm{ConfigA/B/C2/C3}$ (each requires $m(x) \ge 1$) and $\mathrm{ConfigCorePendant}(V, 0)$ (if $L \ge 1$, $\deg_G(p_L) = 1 < 4$; if $L = 0$, every core in Table~\ref{tab:cores} has maximum degree $3 < 4$), a contradiction. Combining $k = 3$ with Diwan's $k = 2$ theorem ($2(2) - 1 = 3$, Theorem~\ref{thm:baselines}(i)) yields Corollary~\ref{cor:le3}.
+\end{proof}
+
+\section{Parity-constrained group regimes, sharpness, and \texorpdfstring{$(G, K)$}{(G, K)} barriers}\label{sec:parity}
+
+To explain Theorem~\ref{thm:parity} and its boundary at unrestricted $k = 4$, consider Diwan's Case~1.3 rank step~\cite[Section~3, Lemma~3]{Diwan24} over a finite abelian group $A$ of order $k \ge 2$. Suppose $P_1, \dots, P_r$ ($2 \le r \le k - 1$) are simple $x$--$y$ paths in $G[C]$ with distinct internal path sums $S \subseteq A$ ($|S| = r$, so $w(P_i) = w_v(x) + s_i + w_v(y)$), and $v$ is adjacent to $x$ and $y$ with $e_x := w_e(vx)$ and $e_y := w_e(vy)$. Set
+\[
+  \sigma_{xy} := e_x + w_v(v) + e_y, \quad
+  \sigma_{vy} := e_y - e_x - w_v(x), \quad
+  \sigma_{vx} := e_x - e_y - w_v(y),
+\]
+and $g_0 := -(w_v(v) + e_x + w_v(x) + w_v(y) + e_y)$.
+
+\begin{proposition}[Case~1.3 rank-stall criterion]\label{prop:stall}
+Neither $vx \cup P_i \cup vy$ is a zero cycle in $A$ nor does any of $(x, y)$, $(v, y)$, or $(v, x)$ attain $r + 1$ distinct path weights among these paths if and only if
+\begin{equation}\label{eq:stall}
+  \{\sigma_{xy},\, \sigma_{vy},\, \sigma_{vx}\} \subseteq S \subseteq A \setminus \{g_0\}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}[Proof of Theorem~\ref{thm:parity}]
+For pure edge weights ($w_v \equiv 0$, to which Theorem~\ref{thm:parity}(ii) reduces modulo $4$ by Lemma~\ref{lem:even-gauge}), condition~\eqref{eq:stall} requires $g_0 = -(e_x + e_y) \notin \{e_x + e_y,\, e_y - e_x,\, e_x - e_y\}$.
+\begin{itemize}[leftmargin=2em]
+  \item In Theorem~\ref{thm:parity}(i), $2a = 0$ for all $a \in A$, so $\sigma_{xy} = e_x + e_y = -(e_x + e_y) = g_0$.
+  \item In Theorem~\ref{thm:parity}(ii) ($A = \mathbb{Z}/4\mathbb{Z}$), if $e_x \equiv e_y \pmod 2$ then $2(e_x + e_y) = 0$ gives $\sigma_{xy} = g_0$; otherwise one of $e_x, e_y$ is even in $\mathbb{Z}/4\mathbb{Z}$, so $2e_x = 0 \implies \sigma_{vx} = e_x - e_y = -e_x - e_y = g_0$ or $2e_y = 0 \implies \sigma_{vy} = e_y - e_x = -e_x - e_y = g_0$.
+\end{itemize}
+Hence $g_0 \in \{\sigma_{xy}, \sigma_{vy}, \sigma_{vx}\}$ identically (\texttt{NoPureEdgeStall}). In the $K$-free deficit induction on $(U, m)$ with $\deg_U(u) + m(u) \ge |A| + 1$ tracking only $\mathrm{ConfigA}$ ($m(x) \ge |A| + 1$), $\mathrm{ConfigB}$ ($m(x), m(y) \ge |A|$), and $\mathrm{ConfigC}(r)$ ($m(x), m(y) \ge |A| + 1 - r$ with $r$ distinct $x$--$y$ path weights, $2 \le r \le |A|$, omitting Type~$D$ entirely), attaching $v \in \arg\max_{u \in U} m(u)$ to both $x$ and $y$ always yields a zero cycle or $\mathrm{ConfigC}(r + 1)$. Evaluating at $(V, 0)$ produces a zero-sum simple cycle.
+\end{proof}
+
+When odd vertex weights are allowed in $A = \mathbb{Z}/4\mathbb{Z}$, criterion~\eqref{eq:stall} admits $384$ rank-$3$ stalls across $(\mathbb{Z}/4\mathbb{Z})^5$: for instance, $w_v(x) = w_v(y) = 1$, $w_v(v) = e_x = e_y = 0$, and $S = \{0, 1, 3\}$ give $g_0 = 2 \notin \{0, 3\}$. For general abelian groups $A$ and arbitrary vertex weights, Diwan~\cite[Lemma~3]{Diwan24} introduces $\mathrm{ConfigD}(r)$ ($m(x') \ge 2(|A| - r) - 1$ and $m(y'), m(z') \ge 2(|A| - r)$), spending two deficit units per rank step to obtain $2|A| - 1$ (Theorem~\ref{thm:baselines}(i)).
+
+\begin{proposition}[Counterexample family at $\delta = k$ and $n = 5$ boundary for $k = 3$]\label{prop:sharpness}
+Let $k \ge 2$ and $m \ge 1$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item \textup{(Diwan~\cite[Sections~1 and~4]{Diwan24})} The join $G_{k,m} := K_{k-1} \vee K_{1,m}$ on $n = k + m$ vertices is connected with $\delta(G_{k,m}) = k$. Under $w_v = 1$ on $V(K_{k-1})$, $w_v = 0$ on $V(K_{1,m})$, and $w_e \equiv 0$, every simple cycle $C$ visits $t \in \{1, \dots, k - 1\}$ vertices of $K_{k-1}$ (since $K_{1,m}$ is acyclic), so $w(C) = t \not\equiv 0 \pmod k$.
+  \item At $k = 3$, any simple graph with $\delta(G) \ge 4$ has $|V| \ge 5$, and at $|V| = 5$ only $K_5$ ($10$ edges) has $\delta(G) \ge 4$. On $5$ vertices, $K_5 - e \cong G_{3,2}$ ($9$ edges, $\delta = 3$) admits both vertex-weighted and pure-edge ($w_v \equiv 0$, via Lemma~\ref{lem:odd-gauge}) integer weightings with no $3$-divisible simple cycle, whereas every $5$-vertex simple graph with $\ge 10$ edges equals $K_5$ and satisfies Theorem~\ref{thm:k3}.
+\end{enumerate}
+\end{proposition}
+
+Next, we show that Diwan's auxiliary-clique Lemma~3---which seeks a zero cycle inside $G - V(K)$ \emph{avoiding} the clique $K$---cannot be lowered from $2k - 1$ to $2k - 2$ for any $k \ge 3$.
+
+\begin{theorem}[Universal $(G, K)$ clique-removal barrier at $\delta(G) = 2k - 2$]\label{thm:barrier}
+For every $k \ge 3$ and $t \ge 2k - 2$, let $H = K_{2,t}$ have bipartition $\{a, b\} \sqcup R$ ($|R| = t$), add a clique $K$ of order $|V(K)| = 2k - 4$, and join every $r \in R$ to every vertex of $K$ (with no edges between $\{a, b\}$ and $K$). Assign $w_v \equiv 0$, $w_e(ar) = 1$ for $r \in R$, and $w_e = 0$ elsewhere. Then:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item $G$ is connected with $\delta(G) = 2k - 2$ ($\deg_G(a) = \deg_G(b) = t \ge 2k - 2$, $\deg_G(r) = 2k - 2$ for $r \in R$, and $\deg_G(u) = 2k - 5 + t \ge 2k - 2$ for $u \in V(K)$), and $K$ is a $(2k - 4)$-clique;
+  \item every simple cycle $C$ in $G - V(K) = H$ satisfies $w(C) = 2 \not\equiv 0 \pmod k$, and every pair of vertices in $H$ realizes at most $2$ distinct path weights in $H$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(i) follows directly from the degree formulas. For~(ii), $H - a \cong K_{1,t}$ is a star, so every simple cycle $C$ in $H$ visits $a$ once; its two edges incident to $a$ each contribute $1$ and all other edges contribute $0$, giving $w(C) = 2 \not\equiv 0 \pmod k$ for $k \ge 3$. Likewise, any simple path in $H$ visits $a$ at most once, so its weight is $1$ if $a$ is an endpoint and lies in $\{0, 2\}$ otherwise (at most $2$ weights per vertex pair).
+\end{proof}
+
+Theorem~\ref{thm:barrier} explains why resolving $k = 3$ at $\delta(G) \ge 4 = 2(3) - 2$ requires global connected-component induction (Proposition~\ref{prop:k3-ind}), allowing cycles to pass through high-degree separator vertices rather than forbidding $V(K)$.
+
+\section{Lean 4 formalization}\label{sec:formal}
+
+The formalization uses Lean~4 toolchain \texttt{leanprover/\allowbreak lean4:\allowbreak v4.36.0} and Mathlib \texttt{v4.36.0}~\cite{Mathlib20} (commit \texttt{fc4f59e5\allowbreak 77feb1a4\allowbreak 956671bc\allowbreak 04ac18aa\allowbreak af8cd842}), with \texttt{module} headers, \texttt{autoImplicit = false}, and \texttt{relaxedAutoImplicit = false}:
+{\raggedright
+\begin{enumerate}[leftmargin=2em]
+  \item \textbf{Comparator-selected declarations (\texttt{comparator.json}):} \texttt{Challenge.lean} copies \texttt{cycleWeight} token-for-token from~\cite{FC26} inside plain ASCII namespace \texttt{Arxiv2407\_\allowbreak 01198} (flattened from upstream's guillemet-escaped \texttt{Arxiv.\allowbreak\guillemotleft 2407.\allowbreak 01198\guillemotright} so \texttt{leanexport} and \texttt{leanprover/\allowbreak comparator} receive canonical Lean identifier components, documented in \texttt{formalization.yaml} under \texttt{fidelity.\allowbreak divergences}). \texttt{Solution.lean} proves all six target declarations with zero \texttt{sorry}, zero \texttt{native\_\allowbreak decide}, and only Lean's standard axioms \texttt{\{propext,\allowbreak\ Classical.choice,\allowbreak\ Quot.sound\}}:
+  \begin{itemize}[leftmargin=1.5em]
+    \item \texttt{Arxiv2407\_01198.\allowbreak exists\_\allowbreak cycle\_\allowbreak weight\_\allowbreak dvd\_\allowbreak three} (Theorem~\ref{thm:k3});
+    \item \texttt{Arxiv2407\_01198.\allowbreak exists\_\allowbreak cycle\_\allowbreak weight\_\allowbreak dvd\_\allowbreak le\_\allowbreak three} (Corollary~\ref{cor:le3});
+    \item \texttt{Arxiv2407\_01198.\allowbreak exists\_\allowbreak zero\_\allowbreak edge\_\allowbreak cycle\_\allowbreak of\_\allowbreak two\_\allowbreak torsion} (Theorem~\ref{thm:parity}(i));
+    \item \texttt{Arxiv2407\_01198.\allowbreak exists\_\allowbreak cycle\_\allowbreak weight\_\allowbreak dvd\_\allowbreak four\_\allowbreak of\_\allowbreak even\_\allowbreak vertex\_\allowbreak weights} (Theorem~\ref{thm:parity}(ii));
+    \item \texttt{Arxiv2407\_01198.\allowbreak exists\_\allowbreak cycle\_\allowbreak weight\_\allowbreak dvd\_\allowbreak of\_\allowbreak two\_\allowbreak mul\_\allowbreak sub\_\allowbreak one} (Theorem~\ref{thm:baselines}(i));
+    \item \texttt{Arxiv2407\_01198.\allowbreak exists\_\allowbreak arbitrarily\_\allowbreak large\_\allowbreak sharpness} (Theorem~\ref{thm:baselines}(ii)).
+  \end{itemize}
+  \item \textbf{Supporting internal modules (outside \texttt{comparator.json}):} Submodules under \texttt{CyclesMod3/} (with axiom-footprint harness \texttt{Audit.lean}) formalize:
+  \begin{itemize}[leftmargin=1.5em]
+    \item \texttt{Foundations} and \texttt{WalkCycle\allowbreak Algebra}: abelian-group \texttt{cycleWeight\allowbreak Group}, universe-polymorphic connected \texttt{Fin\;n} reduction, odd-$k$ absorption (Lemma~\ref{lem:odd-gauge}), $G_{k,m}$ counterexamples (Proposition~\ref{prop:sharpness}(i)), the $k = 2$ case, and $K_5$ kernel verification via a $20$-cycle hitting set (\texttt{decide +kernel});
+    \item \texttt{Connected\allowbreak DeficitK3}, \texttt{Pendant\allowbreak TailK3}, \texttt{Core\allowbreak ClosureK3}, \texttt{StalledC2\allowbreak LargeK3}, and \texttt{CycleMod3\allowbreak MinDeg4}: connected component splitting (\texttt{comp\_\allowbreak erase\_\allowbreak dichotomy}), Lemma~\ref{lem:triad-cd}, \texttt{Pendant\allowbreak Decomp}, and Proposition~\ref{prop:k3-ind};
+    \item \texttt{EvenParityK4} and \texttt{Diwan2kMinus1}: \texttt{NoPure\allowbreak EdgeStall} deficit induction for Theorem~\ref{thm:parity} and polymorphic abelian-group proof of Diwan's $2|A| - 1$ theorem;
+    \item \texttt{Extremal\allowbreak AndBarriers}: order-$5$ classification of $K_5$, $9$-edge vs.\ $10$-edge boundary on $K_5 - e$ (\texttt{k5MinusEdge\_\allowbreak sharpness}), and the cycle-avoidance barrier of Theorem~\ref{thm:barrier} (\texttt{diwanBarrier\allowbreak Graph\_\allowbreak clique\_\allowbreak removal\_\allowbreak barrier}).
+  \end{itemize}
+\end{enumerate}
+\par}
+
+\section{Computational methods and reproducibility}\label{sec:comp}
+
+The standalone Python standard-library script \texttt{verify/\allowbreak verify\_\allowbreak cycles\_\allowbreak div\_\allowbreak k.py} (with reference JSON output \texttt{verify/\allowbreak expected\_\allowbreak output.json}) independently checks finite witnesses and invariants:
+\begin{itemize}[leftmargin=2em]
+  \item \emph{Order-$5$ boundary ($K_5$ vs.\ $K_5 - e$):} exhaustively verifies $0 / 59{,}049$ ($3^{10}$) zero-cycle-free $\mathbb{Z}/3\mathbb{Z}$ edge weightings on $K_5$ ($\delta = 4, 10$ edges) versus $24 / 19{,}683$ ($3^9$) on $K_5 - e$ ($\delta = 3, 9$ edges);
+  \item \emph{Small $k = 3$ core counts:} verifies $42 / 729$ ($3^6$) zero-cycle-free $\mathbb{Z}/3\mathbb{Z}$ edge weightings on $K_4$ ($C^\sim$), $72 / 243$ ($3^5$) on $K_4 - e$ ($C^\wedge$), $126 / 2{,}187$ ($3^7$) on $3$-part-joined $K_{2,3} + e$ ($D]\mathrm{w}$), and $270 / 2{,}187$ ($3^7$) on non-escaping hub-joined $K_{2,3} + e$ ($K_2 \vee \overline{K}_3$);
+  \item \emph{Counterexample family, parity stalls, and $(G, K)$ barriers:} verifies $0$ $k$-divisible cycles across $160{,}500$ simple cycle checks on $K_{k-1} \vee K_{1,m}$ ($2 \le k \le 6$, $1 \le m \le 4$), $0$ pure-edge $\mathbb{Z}/4\mathbb{Z}$ Case~1.3 stalls versus $384$ full $(\mathbb{Z}/4\mathbb{Z})^5$ rank-$3$ stalls, and $w(C) = 2$ across $(K_{2k-4} \sqcup \overline{K}_2) \vee \overline{K}_t$ ($k \in \{3, 4, 5\}$, $t = 2k - 2$).
+\end{itemize}
+From the repository root, the formalization and verification script run via:
+\begin{verbatim}
+  lake exe cache get
+  lake build Challenge Solution Audit
+  lake env leanchecker -v Challenge
+  lake env leanchecker -v Solution
+  python verify/verify_cycles_div_k.py
+\end{verbatim}
+
+\section{Related work and status of the problem}\label{sec:related}
+
+In complete directed graphs, Alon and Krivelevich~\cite{AK21} introduced the problem of bounding the largest order $f(k)$ of a $\mathbb{Z}_k$-weighted complete digraph without a zero-sum directed cycle, proving $f(k) = O(k \log k)$ and $f(k) \le 2k - 2$ for prime $k$. M\'esz\'aros and Steiner~\cite{MS21} proved $f(k) < 8k$ for all $k$ and $f(k) < (3k - 1)/2$ for prime $k$; Berendsohn, Boyadzhiyska, and Kozma~\cite{BBK22} and Akrami, Alon, Chaudhury, Garg, Mehlhorn, and Mehta~\cite{AAG22} proved $f(k) \le 2k - 2$ for arbitrary groups of order $k$; Letzter and Morrison~\cite{LM24} studied $\mathbb{Z}_p^k$; Campbell, Gollin, Hendrey, and Steiner~\cite{CGHS25} proved $n(\Gamma) \le |\Gamma| + 1$ for odd $|\Gamma|$ in complete digraphs; and Diwan~\cite[Theorem~1]{Diwan24} proved $f(k) < k + 2\Omega(k)$. For regular digraphs, Sivashankar~\cite{Siva26} (August 2026, \texttt{arXiv:2608.14515v1}) proved that $d$-regular $\Gamma$-weighted digraphs contain a zero-sum directed cycle when $d \ge e^3(|\Gamma| - 1)$, recording in Section~1.2 (p.~2) that for undirected graphs Diwan's $2|\Gamma| - 1$ theorem remained the state of the art and $|\Gamma| + 1$ remained open.
+
+{\emergencystretch=5em
+In Lean~4 catalogues, upstream module \texttt{FormalConjectures/\allowbreak Arxiv/\allowbreak 2407.01198/\allowbreak Cycles\allowbreak Of\allowbreak Weight\allowbreak Divisible\allowbreak ByK.\allowbreak lean} in \texttt{google-\allowbreak deepmind/\allowbreak formal-\allowbreak conjectures} was merged on December~12, 2026 via PR~\texttt{\#10020} (commit \texttt{24a0\allowbreak 0e46\allowbreak d6c2\allowbreak 9e85\allowbreak bcae\allowbreak 9db8\allowbreak e0b8\allowbreak 6bdc\allowbreak 298a\allowbreak a118}; pinned at commit \texttt{e9d6\allowbreak 584f\allowbreak 46a2\allowbreak 3a9b\allowbreak 04d3\allowbreak a5ad\allowbreak 0907\allowbreak 1b6b\allowbreak 5cc9\allowbreak f322})~\cite{FC26}. In \texttt{leftto\allowbreak solve2/\allowbreak open-\allowbreak math-\allowbreak agents}, reduction module \texttt{reductions/\allowbreak arxiv-\allowbreak 2407.\allowbreak 01198.\allowbreak R1.\allowbreak lean} (pinned commit \texttt{92c3\allowbreak 293a\allowbreak 61fb\allowbreak 1d84\allowbreak 21e2\allowbreak 0412\allowbreak 50bb\allowbreak 587c\allowbreak cbaf\allowbreak 4d9d}, author \texttt{@minimumnz})~\cite{OMA26} proved the connected \texttt{Fin\;n} reduction and the $|A| = 2$ ($k = 2, \delta(G) \ge 3$) case via $K$-free vertex-deficit induction (with open unmerged PR~\texttt{\#188331} of December~3, 2026 also covering $|A| = 2$ only), leaving subgoals \texttt{H1} ($\delta(G) \ge 2|A| - 1$ for $|A| \ge 3$) and \texttt{H2} ($|A| + 1 \le \delta(G) \le 2|A| - 2$ for $|A| \ge 3$) open as of December~13, 2026. Beyond the public sources cited above, coverage across private, unindexed, or concurrent work is undetermined, and no priority claim is made.\par}
+
+\section{Conclusion and open problems}\label{sec:conclusion}
+
+Global connected deficit induction with explicit escaping-core classification settles Diwan's Question~2 at $k = 3, \delta(G) \ge 4$, while parity elimination of Case~1.3 stalls settles pure-edge elementary abelian $2$-groups and even-vertex-weight $k = 4$. Three open problems remain natural next steps:
+\begin{enumerate}[leftmargin=2em]
+  \item \emph{Unrestricted $k = 4$ at $\delta(G) \ge 5$:} Writing $w_v(u) = 2q(u) + r(u)$ with $r(u) \in \{0, 1\}$ reduces general $k = 4$ to binary vertex weights $w_v : V \to \{0, 1\}$, where $384$ rank-$3$ Case~1.3 stalls arise in $(\mathbb{Z}/4\mathbb{Z})^5$.
+  \item \emph{Odd moduli $k \ge 5$ at $\delta(G) \ge k + 1$:} Lemma~\ref{lem:odd-gauge} reduces every odd $k \ge 5$ (starting at $k = 5, \delta(G) \ge 6$ versus Diwan's $9$) to pure $\mathbb{Z}/k\mathbb{Z}$ edge weights, where the escaping-core family expands beyond Table~\ref{tab:cores}.
+  \item \emph{Diwan's edge-density conjecture~\cite[Section~4, Question~2]{Diwan24}:} Does $|E(G)| > kn - k(k+1)/2$ on $n \ge k + 1$ vertices force a $k$-divisible simple cycle (in particular, $|E(G)| \ge 3n - 5$ at $k = 3$)?
+\end{enumerate}
+
+\section*{Acknowledgements}
+
+The author thanks the maintainers of \texttt{formal-conjectures}, Lean~4, and Mathlib for the open formalization infrastructure used in this work.
+
+\section{AI assistance disclosure}\label{sec:ai}
+
+Google Antigravity (model \texttt{gemini-4-carbon}, Google DeepMind, running in T3 Code) assisted with structural exploration, mathematical proof construction, Python verification scripts, Lean~4 formalization, and manuscript drafting under the direction of Lucas Daniel Flowers. Google DeepMind model \texttt{gemini-4-neon} performed separate read-only prior-art verification and pre-submission editorial review passes on the repository package. No AI system is listed as an author, and Lucas Daniel Flowers takes full responsibility for all mathematical and formal content.
+
+\section*{Code and data availability}
+
+This manuscript is co-released in the submission repository alongside \texttt{Challenge.lean}, \texttt{Solution.lean}, \texttt{CyclesMod3/}, \texttt{Audit.lean}, \texttt{comparator.json}, \texttt{formalization.yaml}, and \texttt{verify/\allowbreak verify\_\allowbreak cycles\_\allowbreak div\_\allowbreak k.py} at \url{https://github.com/lflowers01/cycles-weight-divisible-by-k} (and archived in \url{https://github.com/PalomarArchive} upon registration).
+
+{\raggedright
+\begin{thebibliography}{99}
+
+\bibitem{AAG22}
+H.~Akrami, N.~Alon, B.~R.~Chaudhury, J.~Garg, K.~Mehlhorn, and R.~Mehta,
+\emph{EFX allocations: simplifications and improvements},
+preprint (2022), \href{https://arxiv.org/abs/2205.07638}{arXiv:2205.07638};
+extended abstract in \emph{Proceedings of the 24th ACM Conference on Economics and Computation (EC '23)}, ACM, New York (2023), 983.
+\href{https://doi.org/10.1145/3580507.3597799}{doi:10.1145/3580507.3597799}
+
+\bibitem{AK21}
+N.~Alon and M.~Krivelevich,
+\emph{Divisible subdivisions},
+J.~Graph Theory \textbf{98} (2021), no.~4, 623--629.
+\href{https://doi.org/10.1002/jgt.22716}{doi:10.1002/jgt.22716}
+
+\bibitem{BBK22}
+B.~A.~Berendsohn, S.~Boyadzhiyska, and L.~Kozma,
+\emph{Fixed-point cycles and approximate EFX allocations},
+in \emph{47th International Symposium on Mathematical Foundations of Computer Science (MFCS 2022)}, LIPIcs \textbf{241}, Schloss Dagstuhl, Wadern (2022), Art.~17.
+\href{https://doi.org/10.4230/LIPIcs.MFCS.2022.17}{doi:10.4230/LIPIcs.MFCS.2022.17}
+
+\bibitem{CGHS25}
+R.~Campbell, J.~P.~Gollin, K.~Hendrey, and R.~Steiner,
+\emph{Optimal bounds for zero-sum cycles. I. Odd order},
+J.~Combin.\ Theory Ser.~B (2025), \href{https://doi.org/10.1016/j.jctb.2025.04.003}{doi:10.1016/j.jctb.2025.04.003} (\href{https://arxiv.org/abs/2406.19855}{arXiv:2406.19855}).
+
+\bibitem{Diwan24}
+A.~A.~Diwan,
+\emph{Cycles of weight divisible by $k$},
+preprint (July~1, 2024), \href{https://arxiv.org/abs/2407.01198v1}{arXiv:2407.01198v1}.
+\href{https://doi.org/10.48550/arXiv.2407.01198}{doi:10.48550/arXiv.2407.01198}
+
+\bibitem{FC26}
+The Formal Conjectures Authors,
+\emph{FormalConjectures/Arxiv/2407.01198: CyclesOfWeightDivisibleByK},
+in \texttt{google-\allowbreak deepmind/\allowbreak formal-\allowbreak conjectures} (PR~\texttt{\#10020}, Dec.~12, 2026; commit \texttt{e9d6584f46a23a9b04d3a5ad09071b6b5cc9f322}),
+\url{https://github.com/google-deepmind/formal-conjectures/blob/e9d6584f46a23a9b04d3a5ad09071b6b5cc9f322/FormalConjectures/Arxiv/2407.01198/CyclesOfWeightDivisibleByK.lean}.
+
+\bibitem{LM24}
+S.~Letzter and N.~Morrison,
+\emph{Directed cycles with zero weight in $\mathbb{Z}_p^k$},
+J.~Combin.\ Theory Ser.~B \textbf{168} (2024), 192--207
+(\href{https://arxiv.org/abs/2306.09033}{arXiv:2306.09033}).
+
+\bibitem{Mathlib20}
+The mathlib Community,
+\emph{The Lean mathematical library},
+in \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, ACM, New York (2020), 367--381.
+\href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}
+
+\bibitem{MS21}
+T.~M\'esz\'aros and R.~Steiner,
+\emph{Zero sum cycles in complete digraphs},
+European J.~Combin.\ \textbf{98} (2021), Art.~103399.
+\href{https://doi.org/10.1016/j.ejc.2021.103399}{doi:10.1016/j.ejc.2021.103399}
+
+\bibitem{OMA26}
+\texttt{@minimumnz} and Open Math Agents Contributors,
+\emph{Reduction module arxiv-2407.01198.R1},
+in \texttt{lefttosolve2/\allowbreak open-\allowbreak math-\allowbreak agents} (commit \texttt{92c3293a61fb1d8421e2041250bb587ccbaf4d9d}),
+\url{https://github.com/lefttosolve2/open-math-agents/blob/92c3293a61fb1d8421e2041250bb587ccbaf4d9d/reductions/arxiv-2407.01198.R1.lean}.
+
+\bibitem{Siva26}
+V.~Sivashankar,
+\emph{Zero-sum cycles in regular digraphs},
+preprint (Aug.~14, 2026), \href{https://arxiv.org/abs/2608.14515v1}{arXiv:2608.14515v1}.
+\href{https://doi.org/10.48550/arXiv.2608.14515}{doi:10.48550/arXiv.2608.14515}
+
+\end{thebibliography}
+\par}
+
+\end{document}
