@@ -2,16 +2,52 @@
   "status": "pass",
   "k5_zmod3_zero_free_of_59049": 0,
   "k5_minus_e_zmod3_zero_free_of_19683": 24,
+  "k5_minus_e_explicit_witnesses": {
+    "cycles_checked": 22,
+    "vertex_weighted_div3_cycles": 0,
+    "pure_edge_div3_cycles": 0
+  },
   "k4_zmod3_zero_free_of_729": 42,
   "diamond_zmod3_zero_free_of_243": 72,
   "dw_3part_joined_zmod3_zero_free_of_2187": 126,
   "k23_plus_e_zmod3_zero_free_of_2187": 270,
+  "core_escaping_audit": {
+    "diamond_C_hat": {
+      "zero_free": 72,
+      "zero_free_satisfying_configC2": 70,
+      "escaping_at_base_deficit": 2,
+      "allowed_roots_checked": 2,
+      "allowed_roots_reach_deg3_with_two_weights": true
+    },
+    "complete_C_tilde": {
+      "zero_free": 42,
+      "zero_free_satisfying_configC2": 0,
+      "escaping_at_base_deficit": 6,
+      "allowed_roots_checked": 4,
+      "allowed_roots_reach_deg3_with_two_weights": true
+    },
+    "pocket_Dw": {
+      "zero_free": 126,
+      "zero_free_satisfying_configC2": 0,
+      "escaping_at_base_deficit": 2,
+      "allowed_roots_checked": 1,
+      "allowed_roots_reach_deg3_with_two_weights": true
+    },
+    "hub_joined_K2_vee_3K1": {
+      "zero_free": 270,
+      "zero_free_satisfying_configC2": 270,
+      "escaping_at_base_deficit": 0,
+      "allowed_roots_checked": 0,
+      "allowed_roots_reach_deg3_with_two_weights": null
+    }
+  },
   "sharpness_family": {
     "pairs_checked": 20,
     "cycles_checked": 160500
   },
   "zmod4_stalls": {
     "pure_edge_zmod4_stalls": 0,
+    "binary_vertex_zmod4_r3_stalls": 48,
     "full_zmod4_r3_stalls": 384
   },
   "diwan_2k_minus_2_barriers": {

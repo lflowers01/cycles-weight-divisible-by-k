@@ -349,7 +349,7 @@ theorem escapingCore_exists_nonroot_two_paths {V : Type*} [DecidableEq V] {G : S
     rw [hw₁, hw₂, Sym2.eq_swap (a := h₁) (b := q₁), hwp1, hwp2, hw21, hw11]
     exact zmod3_zero_ne_zero_two hc
 
-/-! ## 3. Fast `Nat`-Encoded Reflective Witness Engine (`decide +kernel`, `< 100 MB` RAM) -/
+/-! ## 3. Fast `Nat`-Encoded Reflective Witness Engine (`decide +kernel`) -/
 
 private inductive Wit : Type
   | zeroCyc (a b : ℕ) (rest : List ℕ)

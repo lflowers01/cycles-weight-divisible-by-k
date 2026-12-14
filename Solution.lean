@@ -40,13 +40,15 @@ open SimpleGraph
 
 namespace Arxiv2407_01198
 
-/-- The weight of a cycle $c$ in a graph with vertex weights `wv` and edge weights `we`: the sum
-of the weights of the vertices and of the edges on $c$. -/
+/-- The weight of a closed walk $c$ in a graph with vertex weights `wv` and edge weights `we`:
+the sum of `wv` over `c.support.tail` plus the sum of `we` over `c.edges` (counting list
+occurrences; when `c.IsCycle` holds, `c.support.tail` and `c.edges` are duplicate-free, so each
+cycle vertex and undirected cycle edge is counted once). -/
 def cycleWeight {V : Type*} {G : SimpleGraph V} {v : V} (wv : V → ℤ) (we : Sym2 V → ℤ)
     (c : G.Walk v v) : ℤ :=
   (c.support.tail.map wv).sum + (c.edges.map we).sum
 
-/-- **Main theorem ($k = 3$ case of Diwan's Question 2, [arXiv:2407.01198](https://arxiv.org/abs/2407.01198)):**
+/-- **Main theorem ($k = 3$ case of Diwan's Question 2, [arXiv:2407.01198v1](https://arxiv.org/abs/2407.01198v1)):**
 Every finite simple graph with minimum degree at least $4$ and any integer weights on its vertices
 and edges contains a simple cycle whose weight is divisible by $3$. -/
 theorem exists_cycle_weight_dvd_three {V : Type*} [Fintype V] (G : SimpleGraph V)
@@ -65,10 +67,11 @@ theorem exists_cycle_weight_dvd_le_three (k : ℕ) (hk₂ : 2 ≤ k) (hk₃ : k 
     ∃ (v : V) (c : G.Walk v v), c.IsCycle ∧ (k : ℤ) ∣ cycleWeight wv we c :=
   S1Graphs.exists_cycle_weight_dvd_le_three k hk₂ hk₃ G hG wv we
 
-/-- **Elementary abelian $2$-group theorem at minimum degree $|A| + 1$:**
+/-- **Elementary abelian $2$-group sufficient minimum-degree bound $|A| + 1$:**
 For every finite abelian group $A$ of order $|A| \ge 2$ with $a + a = 0$ for all $a \in A$, every
-finite simple graph with minimum degree at least $|A| + 1$ and edge weights `we : Sym2 V → A`
-contains a simple cycle of edge-sum $0$. -/
+finite simple graph with minimum degree at least $|A| + 1$ and pure edge weights `we : Sym2 V → A`
+contains a simple cycle of edge-sum $0$ (establishing $|A| + 1$ as a sufficient minimum-degree
+bound). -/
 theorem exists_zero_edge_cycle_of_two_torsion {V : Type*} [Fintype V]
     {A : Type*} [AddCommGroup A] [Fintype A] (hA : 2 ≤ Fintype.card A)
     (h2 : ∀ a : A, a + a = 0) (G : SimpleGraph V) [DecidableRel G.Adj]
@@ -76,17 +79,17 @@ theorem exists_zero_edge_cycle_of_two_torsion {V : Type*} [Fintype V]
     ∃ (v : V) (c : G.Walk v v), c.IsCycle ∧ (c.edges.map we).sum = 0 :=
   S1Graphs.exists_zero_edge_cycle_of_two_torsion hA h2 G hG we
 
-/-- **Even-vertex-weight $k = 4$ theorem at minimum degree $5$:**
+/-- **Even-vertex-weight $k = 4$ sufficient minimum-degree bound $5$:**
 Every finite simple graph with minimum degree at least $5$, even integer vertex weights
 (`\forall u, 2 \mid wv u`), and arbitrary integer edge weights contains a simple cycle whose weight
-is divisible by $4$. -/
+is divisible by $4$ (establishing $5$ as a sufficient minimum-degree bound). -/
 theorem exists_cycle_weight_dvd_four_of_even_vertex_weights {V : Type*} [Fintype V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (hG : 5 ≤ G.minDegree)
     (wv : V → ℤ) (hwv : ∀ u, 2 ∣ wv u) (we : Sym2 V → ℤ) :
     ∃ (v : V) (c : G.Walk v v), c.IsCycle ∧ (4 : ℤ) ∣ cycleWeight wv we c :=
   S1Graphs.exists_cycle_weight_dvd_four_of_even_vertex_weights G hG wv hwv we
 
-/-- **Known baseline ([arXiv:2407.01198](https://arxiv.org/abs/2407.01198), Theorem 2, Diwan 2024):**
+/-- **Known baseline ([arXiv:2407.01198v1](https://arxiv.org/abs/2407.01198v1), Theorem 2, Diwan 2024):**
 For every $k \ge 2$, every finite simple graph with minimum degree at least $2k - 1$ and any
 integer weights on its vertices and edges contains a simple cycle whose weight is divisible by $k$. -/
 theorem exists_cycle_weight_dvd_of_two_mul_sub_one (k : ℕ) (hk : 2 ≤ k)
@@ -95,10 +98,10 @@ theorem exists_cycle_weight_dvd_of_two_mul_sub_one (k : ℕ) (hk : 2 ≤ k)
     ∃ (v : V) (c : G.Walk v v), c.IsCycle ∧ (k : ℤ) ∣ cycleWeight wv we c :=
   S1Graphs.exists_cycle_weight_dvd_of_two_mul_sub_one k hk G hG wv we
 
-/-- **Sharpness at minimum degree $k$ ([arXiv:2407.01198](https://arxiv.org/abs/2407.01198), Sections 1 and 4):**
+/-- **Unrestricted-weight counterexample family at minimum degree $k$ ([arXiv:2407.01198v1](https://arxiv.org/abs/2407.01198v1), Sections 1 and 4):**
 For every $k \ge 2$ and every size threshold $N$, there exists a connected simple graph on
-$n \ge N$ vertices of minimum degree $k$ with integer vertex and edge weights admitting no simple
-cycle of weight divisible by $k$. -/
+$n \ge N$ vertices of minimum degree $k$ with unrestricted integer vertex and edge weights
+admitting no simple cycle of weight divisible by $k$. -/
 theorem exists_arbitrarily_large_sharpness (k : ℕ) (hk : 2 ≤ k) (N : ℕ) :
     ∃ (n : ℕ) (_ : N ≤ n) (G : SimpleGraph (Fin n)) (inst : DecidableRel G.Adj)
       (wv : Fin n → ℤ) (we : Sym2 (Fin n) → ℤ),

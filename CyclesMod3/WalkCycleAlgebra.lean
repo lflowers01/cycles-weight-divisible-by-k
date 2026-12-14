@@ -38,7 +38,7 @@ Shared path-and-cycle algebraic infrastructure (`Arxiv/2407.01198`):
      `(2 : ℤ) ∣ cycleWeight wv we c` via `K`-free `Finset.exists_max_image U m` deficit induction
      and `exists_cycle_weight_dvd_of_connected_fin`.
    - *Attribution:* Known baseline case (`2 * 2 - 1 = 3`) of Ajit A. Diwan, *Cycles of weight
-     divisible by k* (`arXiv:2407.01198`, 2024, Theorem 2); also previously formalized in Lean 4
+     divisible by k* (`arXiv:2407.01198v1`, 2024, Theorem 2); also previously formalized in Lean 4
      by `@minimumnz` in `lefttosolve2/open-math-agents` (`reductions/arxiv-2407.01198.R1.lean`).
 3. **Kernel-checked `K_5` witness for `k = 3, minDegree = 4`:**
    - `completeGraph_fin5_exists_cycle_weight_dvd_three`: proved via
@@ -650,7 +650,7 @@ For any finite abelian group `A` of cardinality `2` and any finite simple graph 
 zero `cycleWeightGroup`.
 
 *Attribution:* Special case `|A| = 2` (`2|A| - 1 = 3`) of Ajit A. Diwan, *Cycles of weight
-divisible by k* (`arXiv:2407.01198`, 2024, Theorem 2); also previously formalized in Lean 4 by
+divisible by k* (`arXiv:2407.01198v1`, 2024, Theorem 2); also previously formalized in Lean 4 by
 `@minimumnz` (`lefttosolve2/open-math-agents`, `reductions/arxiv-2407.01198.R1.lean`). -/
 theorem exists_cycle_cycleWeightGroup_eq_zero_of_card_two
     {V A : Type*} [Fintype V] [AddCommGroup A] [Fintype A] (hA : Fintype.card A = 2)
@@ -684,7 +684,7 @@ Every finite simple graph with `G.minDegree ≥ 3` and integer weights `(wv, we)
 cycle whose weight is divisible by `2`.
 
 *Attribution:* Known baseline case `k = 2` (`2k - 1 = 3 = k + 1`) of Ajit A. Diwan,
-*Cycles of weight divisible by k* (`arXiv:2407.01198`, 2024, Theorem 2); also previously
+*Cycles of weight divisible by k* (`arXiv:2407.01198v1`, 2024, Theorem 2); also previously
 formalized in Lean 4 by `@minimumnz` (`lefttosolve2/open-math-agents`,
 `reductions/arxiv-2407.01198.R1.lean`). Included here as the self-contained `k = 2` base
 case via `exists_cycle_weight_dvd_of_connected_fin` and `K`-free `Finset.exists_max_image` deficit

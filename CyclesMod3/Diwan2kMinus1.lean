@@ -23,14 +23,14 @@ public import Mathlib.Data.Finset.Max
 # `K`-Free Vertex-Deficit Proof of Diwan's Theorem 2 (`minDegree ≥ 2|A| - 1`)
 
 Kernel-verified formalization of **Theorem 2** from Ajit A. Diwan,
-*Cycles of weight divisible by `k`* (`arXiv:2407.01198`, Section 3, 2024):
+*Cycles of weight divisible by `k`* (`arXiv:2407.01198v1`, Section 3, 2024):
 
 Every finite undirected graph `G` with vertex weights `wv : V → A` and edge weights
 `we : Sym2 V → A` in a finite abelian group `A` of order `|A| ≥ 2` and minimum degree
 `G.minDegree ≥ 2 * |A| - 1` contains a simple cycle of zero total weight
 (`cycleWeightGroup wv we c = 0`). Specializing `A = ZMod k` yields the integer divisibility
 corollary `(k : ℤ) ∣ cycleWeight wv we c` for `2 * k - 1 ≤ G.minDegree`, serving as the
-known companion baseline (Diwan `arXiv:2407.01198`, Theorem 2) to Diwan's open Question 2
+known companion baseline (Diwan `arXiv:2407.01198v1`, Theorem 2) to Diwan's Question 2
 (`k + 1 ≤ G.minDegree`).
 
 The proof adapts Diwan's Lemma 3 (`Types A, B, C(r), D(r)`) via `@minimumnz`'s `K`-free
@@ -1036,7 +1036,7 @@ theorem exists_zero_cycle_fin {A : Type*} [AddCommGroup A] [Fintype A]
 
 end Diwan2kMinus1
 
-/-- **Diwan's Theorem 2 (Abelian-Group Formulation; Ajit A. Diwan, `arXiv:2407.01198`, Theorem 2):**
+/-- **Diwan's Theorem 2 (Abelian-Group Formulation; Ajit A. Diwan, `arXiv:2407.01198v1`, Theorem 2):**
 Every finite undirected graph `G` with vertex weights `wv : V → A` and edge weights
 `we : Sym2 V → A` in a finite abelian group `A` of order `2 ≤ Fintype.card A` and minimum degree
 `2 * Fintype.card A - 1 ≤ G.minDegree` contains a simple cycle of zero total weight
@@ -1054,9 +1054,9 @@ theorem exists_zero_cycle_of_two_card_sub_one_le_minDegree
   refine ⟨f v₀, c₀.map f.toHom, (isCycle_map_iff_of_injective f.injective).mpr hc₀, ?_⟩
   simpa [map_cycleWeightGroup] using hw₀
 
-/-- **Diwan's Theorem 2 (Integer Divisibility Baseline; Ajit A. Diwan, `arXiv:2407.01198`,
+/-- **Diwan's Theorem 2 (Integer Divisibility Baseline; Ajit A. Diwan, `arXiv:2407.01198v1`,
 Theorem 2):**
-Known companion baseline to Diwan's open Question 2 (`k + 1 ≤ G.minDegree`): for every `k ≥ 2`
+Known companion baseline to Diwan's Question 2 (`k + 1 ≤ G.minDegree`): for every `k ≥ 2`
 and every finite undirected graph `G` with `2 * k - 1 ≤ G.minDegree` and integer vertex/edge
 weights `(wv, we)`, there exists a simple cycle `c` whose total weight `cycleWeight wv we c` is
 divisible by `k`. -/

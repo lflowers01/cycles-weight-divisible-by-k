@@ -47,8 +47,9 @@ open SimpleGraph
 
 /-! ## 1. Verbatim `cycleWeight` and Abelian-Group Generalization -/
 
-/-- The weight of a cycle `c` in a graph with vertex weights `wv` and edge weights `we`: the sum
-of the weights of the vertices and of the edges on `c`.
+/-- The weight of a closed walk `c` in a graph with vertex weights `wv` and edge weights `we`:
+the sum of `wv` over `c.support.tail` plus the sum of `we` over `c.edges` (counting list
+occurrences; under `c.IsCycle`, each cycle vertex and undirected cycle edge is counted once).
 Copied verbatim from `FormalConjectures/Arxiv/2407.01198/CyclesOfWeightDivisibleByK.lean`
 (`Arxiv.«2407.01198».cycleWeight`). -/
 def cycleWeight {V : Type*} {G : SimpleGraph V} {v : V} (wv : V → ℤ) (we : Sym2 V → ℤ)

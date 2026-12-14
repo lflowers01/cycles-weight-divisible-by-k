@@ -551,7 +551,7 @@ theorem exists_zero_edge_cycle_zmod3 {n : ℕ} (G : SimpleGraph (Fin n)) [Decida
   exact fiveState_univ_zero_false hmin
     (fiveState_of_isConnSet n G w Finset.univ (fun _ => 0) (Finset.card_fin n) hU_conn hno hdeg)
 
-/-- **Main theorem (`k = 3` case of Diwan's Question 2, `arXiv:2407.01198`):**
+/-- **Main theorem (`k = 3` case of Diwan's Question 2, `arXiv:2407.01198v1`):**
 Every finite simple graph with minimum degree at least `4` and any integer weights on its vertices
 and edges contains a simple cycle whose weight is divisible by `3`. -/
 theorem exists_cycle_weight_dvd_three {V : Type*} [Fintype V] (G : SimpleGraph V)
