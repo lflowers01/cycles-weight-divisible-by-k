@@ -25,10 +25,12 @@ public import CyclesMod3.CoreClosureK3
 /-!
 # Closure of `StalledC2` on Connected Subsets with `4 ≤ C.card` (`k = 3`)
 
-Proves `stalledC2_deg_two_card_ge_four`: whenever `C = U.erase v` (`4 ≤ C.card`) enters the
-rigid `StalledC2` state at `(x, y)` with `degIn G C x = 2` and `degIn G C y = 2` under
-`NoZeroEdgeCycle G w`, `(U, m)` satisfies `ConfigA U m ∨ ConfigB U m ∨ ConfigC2 G w U m ∨
-ConfigC3 G w U m`.
+Proves `stalledC2_deg_two_card_ge_four`: using the smaller-instance 5-state induction hypothesis
+(`S.card < U.card`), `NoZeroEdgeCycle G w`, connectivity (`IsConnSet G U` and `IsConnSet G C`),
+the maximum-deficit hypothesis (`∀ u ∈ U, m u ≤ m v` with `v ∈ U`), and the degree-deficit
+hypothesis (`∀ u ∈ U, 4 ≤ degIn G U u + m u`), whenever `C = U.erase v` (`4 ≤ C.card`) enters the
+rigid `StalledC2` state at `(x, y)` with `degIn G C x = 2` and `degIn G C y = 2`, `(U, m)`
+satisfies `ConfigA U m ∨ ConfigB U m ∨ ConfigC2 G w U m ∨ ConfigC3 G w U m`.
 -/
 
 @[expose] public section
@@ -5149,8 +5151,11 @@ private lemma mindeg3_stalled_discharge {V : Type} [DecidableEq V]
     exact deg3_apex_discharge hIH hno hc hcard5 hvU hCE hC_conn h2conn hd3 hm₀_ge
       hxC hyC hxy hvx hvy hx_deg hy_deg hv_deg3 hwvx hwvy hP₀ hP₀C hwP₀
 
-/-- Whenever `C = U.erase v` (`4 ≤ C.card`) enters `StalledC2` at `(x, y)` with
-`degIn G C x = 2` and `degIn G C y = 2` under `NoZeroEdgeCycle G w`, `(U, m)` satisfies
+/-- Using the smaller-instance 5-state induction hypothesis `hIH` (`S.card < U.card`),
+`NoZeroEdgeCycle G w`, connectivity (`IsConnSet G U` and `IsConnSet G C`), the maximum-deficit
+hypothesis (`∀ u ∈ U, m u ≤ m v` with `v ∈ U`), and `∀ u ∈ U, 4 ≤ degIn G U u + m u`, whenever
+`C = U.erase v` (`4 ≤ C.card`) enters `StalledC2` at `(x, y)` with `degIn G C x = 2` and
+`degIn G C y = 2`, `(U, m)` satisfies
 `ConfigA U m ∨ ConfigB U m ∨ ConfigC2 G w U m ∨ ConfigC3 G w U m`. -/
 theorem stalledC2_deg_two_card_ge_four
     {V : Type} [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj]

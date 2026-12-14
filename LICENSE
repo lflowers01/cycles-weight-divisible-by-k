@@ -176,7 +176,22 @@
    END OF TERMS AND CONDITIONS
 
    Copyright 2026 The Formal Conjectures Authors
+   Copyright 2026 Guillaume Baud and the Left to Solve contributors
    Copyright 2026 Lucas Daniel Flowers
+
+   Third-party Apache-2.0 attributions:
+   - `cycleWeight` in `Challenge.lean`, `Solution.lean`, and `CyclesMod3/Foundations.lean` is
+     copied from `google-deepmind/formal-conjectures`
+     (`FormalConjectures/Arxiv/2407.01198/CyclesOfWeightDivisibleByK.lean`, commit
+     `e9d6584f46a23a9b04d3a5ad09071b6b5cc9f322`, Apache License 2.0, Copyright The Formal
+     Conjectures Authors).
+   - Portions of `CyclesMod3/WalkCycleAlgebra.lean` (external-vertex cycle closure and the
+     `|A| = 2` `K`-free `Finset.exists_max_image` vertex-deficit induction) and the `K`-free
+     vertex-deficit pattern used in `CyclesMod3/{Foundations,Diwan2kMinus1,EvenParityK4,
+     ConnectedDeficitK3,CycleMod3MinDeg4}.lean` are adapted with modifications from
+     `lefttosolve2/open-math-agents` (`reductions/arxiv-2407.01198.R1.lean`, commit
+     `b2932978eb761a65453e8e626dc4d79e4d92a58e`, Apache License 2.0, Copyright 2026 Guillaume
+     Baud and the Left to Solve contributors; Lean reduction credited to `@minimumnz`).
 
    Licensed under the Apache License, Version 2.0 (the "License");
    you may not use this file except in compliance with the License.

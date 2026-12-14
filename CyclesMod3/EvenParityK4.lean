@@ -1,6 +1,11 @@
 /-
 Copyright 2026 The Formal Conjectures Authors.
+Copyright 2026 Guillaume Baud and the Left to Solve contributors.
 Copyright 2026 Lucas Daniel Flowers.
+
+Portions adapted from `lefttosolve2/open-math-agents`
+(`reductions/arxiv-2407.01198.R1.lean`, commit `b2932978eb761a65453e8e626dc4d79e4d92a58e`,
+credited to `@minimumnz`), modified by Lucas Daniel Flowers.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -35,11 +40,12 @@ Abelian-group and parity extensions for `Arxiv/2407.01198`:
    satisfying `∀ u, 2 ∣ wv u`, and arbitrary integer edge weights `we`, `G` contains a simple cycle
    with `(4 : ℤ) ∣ cycleWeight wv we c`.
 
-*Proof architecture:* Both pure-edge theorems follow from a single `K`-free `Finset.exists_max_image`
-deficit induction (`EvenParityK4.exists_zero_edge_cycle_of_noPureEdgeStall`) tracking only
-`ConfigA` (`≥ k + 1`), `ConfigB` (`≥ k`), and `ConfigC r` (`≥ k + 1 - r` for `2 ≤ r ≤ k`), omitting
-Diwan's `ConfigD` because `-(e_x + e_y) ∈ {e_x + e_y, e_y - e_x, e_x - e_y}` holds identically in
-every `2`-torsion group and in `ZMod 4`.
+*Proof architecture:* Both pure-edge theorems follow from a single `K`-free
+`Finset.exists_max_image` deficit induction
+(`EvenParityK4.exists_zero_edge_cycle_of_noPureEdgeStall`) tracking only `ConfigA` (`≥ k + 1`),
+`ConfigB` (`≥ k`), and `ConfigC r` (`≥ k + 1 - r` for `2 ≤ r ≤ k`), omitting Diwan's `ConfigD`
+because `-(e_x + e_y) ∈ {e_x + e_y, e_y - e_x, e_x - e_y}` holds identically in every
+`2`-torsion group and in `ZMod 4`.
 -/
 
 @[expose] public section
@@ -501,7 +507,8 @@ edge weights `we s(u, w) + wv u / 2 + wv w / 2` along any closed walk. -/
 theorem even_vertex_weight_absorption_int {V : Type*} {G : SimpleGraph V} {v : V}
     (wv : V → ℤ) (hwv : ∀ u : V, 2 ∣ wv u) (we : Sym2 V → ℤ) (c : G.Walk v v) :
     (c.edges.map (fun e => we e +
-      Sym2.lift ⟨fun u w => wv u / 2 + wv w / 2, fun u w => add_comm (wv u / 2) (wv w / 2)⟩ e)).sum =
+      Sym2.lift ⟨fun u w => wv u / 2 + wv w / 2,
+        fun u w => add_comm (wv u / 2) (wv w / 2)⟩ e)).sum =
       cycleWeight wv we c := by
   rw [list_sum_map_add_int, sum_edges_endpoint_add_eq_two_nsmul,
     list_sum_add_self_div_two wv hwv, cycleWeight, add_comm]

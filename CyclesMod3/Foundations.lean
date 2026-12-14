@@ -1,6 +1,13 @@
 /-
 Copyright 2026 The Formal Conjectures Authors.
+Copyright 2026 Guillaume Baud and the Left to Solve contributors.
 Copyright 2026 Lucas Daniel Flowers.
+
+Portions adapted from `google-deepmind/formal-conjectures`
+(`FormalConjectures/Arxiv/2407.01198/CyclesOfWeightDivisibleByK.lean`, commit
+`e9d6584f46a23a9b04d3a5ad09071b6b5cc9f322`) and `lefttosolve2/open-math-agents`
+(`reductions/arxiv-2407.01198.R1.lean`, commit `b2932978eb761a65453e8e626dc4d79e4d92a58e`,
+credited to `@minimumnz`), modified by Lucas Daniel Flowers.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -36,7 +43,14 @@ Shared Lean 4 (`v4.36.0` / Mathlib `v4.36.0`) foundations for `Arxiv/2407.01198`
 4. `absorbedEdgeWeight` and `odd_dvd_cycleWeight_iff_sum_absorbedEdgeWeight_eq_zero`: vertex-weight
    absorption into pure `ZMod k` edge weights for all odd `k` (in particular `k = 3`).
 5. `sharpnessGraph` (`K_{k-1} ∨ K_{1, m}` of order `k + m`) and `completeGraph (Fin (k + 1))`:
-   kernel-checked sharpness of minimum degree `k` for every `k ≥ 2` and arbitrarily large order.
+   kernel-checked counterexamples at minimum degree `k` for every `k ≥ 2` and arbitrarily large
+   order.
+6. *Provenance:* `cycleWeight` is copied verbatim from `google-deepmind/formal-conjectures`
+   (`e9d6584f46a23a9b04d3a5ad09071b6b5cc9f322`); `map_cycleWeightGroup` adapts `@minimumnz`'s
+   `map_cycleWeight` (`lefttosolve2/open-math-agents`, `b2932978eb761a65453e8e626dc4d79e4d92a58e`),
+   while `exists_connected_fin_reduction` re-implements the connected `Fin n` reduction via
+   `SimpleGraph.ConnectedComponent` without `[DecidableEq V]`; odd-`k` edge absorption and
+   `sharpnessGraph` are independently implemented following Diwan (`arXiv:2407.01198v1`).
 -/
 
 @[expose] public section

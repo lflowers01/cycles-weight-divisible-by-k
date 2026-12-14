@@ -48,7 +48,8 @@ def cycleWeight {V : Type*} {G : SimpleGraph V} {v : V} (wv : V → ℤ) (we : S
     (c : G.Walk v v) : ℤ :=
   (c.support.tail.map wv).sum + (c.edges.map we).sum
 
-/-- **Main theorem ($k = 3$ case of Diwan's Question 2, [arXiv:2407.01198v1](https://arxiv.org/abs/2407.01198v1)):**
+/-- **Main theorem ($k = 3$ case of Diwan's Question 2,
+[arXiv:2407.01198v1](https://arxiv.org/abs/2407.01198v1)):**
 Every finite simple graph with minimum degree at least $4$ and any integer weights on its vertices
 and edges contains a simple cycle whose weight is divisible by $3$. -/
 theorem exists_cycle_weight_dvd_three {V : Type*} [Fintype V] (G : SimpleGraph V)
@@ -89,16 +90,18 @@ theorem exists_cycle_weight_dvd_four_of_even_vertex_weights {V : Type*} [Fintype
     ∃ (v : V) (c : G.Walk v v), c.IsCycle ∧ (4 : ℤ) ∣ cycleWeight wv we c :=
   S1Graphs.exists_cycle_weight_dvd_four_of_even_vertex_weights G hG wv hwv we
 
-/-- **Known baseline ([arXiv:2407.01198v1](https://arxiv.org/abs/2407.01198v1), Theorem 2, Diwan 2024):**
+/-- **Known baseline ([arXiv:2407.01198v1](https://arxiv.org/abs/2407.01198v1), Theorem 2,
+Diwan 2024):**
 For every $k \ge 2$, every finite simple graph with minimum degree at least $2k - 1$ and any
-integer weights on its vertices and edges contains a simple cycle whose weight is divisible by $k$. -/
+integer weights on its vertices and edges contains a simple cycle of weight divisible by $k$. -/
 theorem exists_cycle_weight_dvd_of_two_mul_sub_one (k : ℕ) (hk : 2 ≤ k)
     {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (hG : 2 * k - 1 ≤ G.minDegree) (wv : V → ℤ) (we : Sym2 V → ℤ) :
     ∃ (v : V) (c : G.Walk v v), c.IsCycle ∧ (k : ℤ) ∣ cycleWeight wv we c :=
   S1Graphs.exists_cycle_weight_dvd_of_two_mul_sub_one k hk G hG wv we
 
-/-- **Unrestricted-weight counterexample family at minimum degree $k$ ([arXiv:2407.01198v1](https://arxiv.org/abs/2407.01198v1), Sections 1 and 4):**
+/-- **Unrestricted-weight counterexample family at minimum degree $k$
+([arXiv:2407.01198v1](https://arxiv.org/abs/2407.01198v1), Sections 1 and 4):**
 For every $k \ge 2$ and every size threshold $N$, there exists a connected simple graph on
 $n \ge N$ vertices of minimum degree $k$ with unrestricted integer vertex and edge weights
 admitting no simple cycle of weight divisible by $k$. -/

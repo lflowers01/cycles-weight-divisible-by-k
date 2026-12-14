@@ -24,10 +24,13 @@ project:
     bound 5 for the k = 4 case whenever all integer vertex weights are even
     (Arxiv2407_01198.exists_cycle_weight_dvd_four_of_even_vertex_weights); and (4) Lean 4
     formalizations of Diwan's general 2k - 1 baseline
-    (Arxiv2407_01198.exists_cycle_weight_dvd_of_two_mul_sub_one) and connected minimum-degree-k
-    star-join counterexample family K_{k-1} vee K_{1,m}
-    (Arxiv2407_01198.exists_arbitrarily_large_sharpness). Diwan's Question 2 for k >= 4 with
-    unrestricted integer vertex weights remains open.
+    (Arxiv2407_01198.exists_cycle_weight_dvd_of_two_mul_sub_one) and existential connected
+    minimum-degree-k counterexample statement above each size threshold N
+    (Arxiv2407_01198.exists_arbitrarily_large_sharpness, proved in CyclesMod3/Foundations.lean
+    via the star-join specialization K_{k-1} vee K_{1,m} with binary vertex weights and zero
+    edge weights). Combining Theorem 1.1 with Diwan's Section 4 3-degeneracy reduction also
+    settles the k = 3 edge-density threshold at |E(G)| >= 3n - 5 (n >= 4) as a sharp informal corollary;
+    Diwan's Question 2 and edge-density question for unrestricted k >= 4 remain open.
   authors:
     - "Lucas Daniel Flowers"
   responsible_maintainers:
@@ -65,20 +68,22 @@ sources:
       - "Ajit A. Diwan"
     id: "https://arxiv.org/abs/2407.01198v1"
     type: "paper"
-    location: "Version v1 (1 July 2024): Section 1 (pp. 1-2), Section 3 Definition 4, Theorem 2, and Lemma 3 (pp. 8-13), and Section 4 Question 2 and sharpness construction (p. 14)"
+    location: "Version v1 (1 July 2024): Section 1 (pp. 1-2), Section 3 Definitions 1-4, Theorem 2, and Lemma 3 (pp. 8-13), and Section 4 Question 2, edge-density reduction, and sharpness construction (p. 14)"
     relationship: "adapts"
     author_endorsement: "not-contacted"
     note: >-
       Originating source posing Question 2 (asking whether minimum degree k + 1 forces a cycle
       of weight divisible by k for all k >= 2, resolved here for k = 3 in
-      exists_cycle_weight_dvd_three and given sufficient bounds in the even-vertex-weight k = 4
-      and pure-edge 2-torsion regimes), proving Theorem 2 and Lemma 3 for the 2k - 1 bound
+      exists_cycle_weight_dvd_three — which via Section 4's degeneracy implication also settles
+      the k = 3 edge-density bound at |E(G)| >= 3n - 5 for n >= 4 — and given sufficient bounds
+      in the even-vertex-weight k = 4 and pure-edge 2-torsion regimes), defining Configurations
+      of Types A-D in Definitions 1-4 and proving Theorem 2 and Lemma 3 for the 2k - 1 bound
       (formalized via an adapted K-free vertex-deficit argument in
       exists_cycle_weight_dvd_of_two_mul_sub_one and supplying the k = 2 branch of
       exists_cycle_weight_dvd_le_three), noting in Section 1 (p. 2) that even vertex weights
       absorb into incident edges, and constructing in Sections 1 and 4 (p. 14) the connected
-      K_{k-1} vee T counterexample family at minimum degree k (formalized via the star
-      specialization T = K_{1,m} in exists_arbitrarily_large_sharpness).
+      K_{k-1} vee T counterexample family at minimum degree k (supplying the star-join witness
+      T = K_{1,m} used in Foundations.lean to prove exists_arbitrarily_large_sharpness).
   - title: "Divisible subdivisions"
     authors:
       - "Noga Alon"
@@ -130,6 +135,19 @@ sources:
     note: >-
       Recent background reference on Dean's unweighted cycle-length modulo-k problem citing
       Chen and Saito (1994) and Diwan (2024).
+  - title: "A property of 4-chromatic graphs and some remarks on critical graphs"
+    authors:
+      - "G. A. Dirac"
+    id: "https://doi.org/10.1112/jlms/s1-27.1.85"
+    type: "paper"
+    location: "Journal of the London Mathematical Society 27(1) (1952), 85-92"
+    relationship: "background"
+    author_endorsement: "n/a"
+    note: >-
+      Foundational theorem establishing that every finite simple graph of minimum degree at
+      least 3 contains a subdivision of K_4 (see also Dirac, Math. Nachr. 22 (1960), 61-85),
+      whose 3-dimensional binary cycle space over F_2 forces a zero-sum simple cycle for pure
+      edge weights in (Z/2Z)^2 (|A| = 4) at minimum degree 3 < |A| + 1 = 5.
   - title: "Subdivisions of maximal 3-degenerate graphs of order d+1 in graphs of minimum degree d"
     authors:
       - "Ajit A. Diwan"
@@ -139,9 +157,8 @@ sources:
     relationship: "background"
     author_endorsement: "n/a"
     note: >-
-      Classical subdivision background noting K_4-subdivisions at minimum degree 3, whose
-      3-dimensional binary cycle space over F_2 already forces a zero-sum simple cycle for
-      pure edge weights in (Z/2Z)^2 (|A| = 4) at minimum degree 3 < |A| + 1 = 5.
+      Secondary subdivision reference generalizing Dirac's d = 3 K_4-subdivision theorem to
+      maximal 3-degenerate graphs of order d + 1 in graphs of minimum degree d.
 
 related_formalizations:
   - id: "https://github.com/google-deepmind/formal-conjectures/blob/e9d6584f46a23a9b04d3a5ad09071b6b5cc9f322/FormalConjectures/Arxiv/2407.01198/CyclesOfWeightDivisibleByK.lean"
@@ -167,23 +184,41 @@ related_formalizations:
     note: >-
       Pinned Open Math Agents reduction module at repository commit
       b2932978eb761a65453e8e626dc4d79e4d92a58e (file git-blob SHA-1
-      92c3293a61fb1d8421e2041250bb587ccbaf4d9d) crediting @minimumnz for the prior Lean 4
-      proof of the |A| = 2 (k = 2, minDegree >= 3) case and for the K-free
-      Finset.exists_max_image vertex-deficit induction pattern (deficit_induction_z2) adapted
-      in our k = 2, 2k - 1, 2-torsion, and k = 3 proof modules. Within this R1 file, |A| >= 3
-      is reduced to leaf goal definitions OMA.R_arxiv_2407_01198_R1.H1 (minDegree >= 2|A| - 1)
+      92c3293a61fb1d8421e2041250bb587ccbaf4d9d; Apache-2.0 NOTICE at
+      https://github.com/lefttosolve2/open-math-agents/blob/b2932978eb761a65453e8e626dc4d79e4d92a58e/NOTICE,
+      Copyright 2026 Guillaume Baud and the Left to Solve contributors, crediting @minimumnz in
+      the file header). Retained in LICENSE and CyclesMod3/*.lean headers: we adapt @minimumnz's
+      map_cycleWeightGroup (Foundations.lean), single-vertex cycle closure
+      (cons_concat_isCycle*, WalkCycleAlgebra.lean), order-2 deficit_induction
+      (WalkCycleAlgebra.lean), and K-free Finset.exists_max_image vertex-deficit pattern
+      (Diwan2kMinus1, EvenParityK4, ConnectedDeficitK3, CycleMod3MinDeg4), while independently
+      implementing exists_connected_fin_reduction (via SimpleGraph.ConnectedComponent without
+      [DecidableEq V]), odd/even coboundary absorptions, two-path concatenation/reversal and
+      Fintype pigeonhole lemmas, sharpnessGraph, the 20-cycle K_5 cover, higher-rank 2|A| - 1
+      transitions, NoPureEdgeStall, and all k = 3 connected-component, escaping-core,
+      pendant-tail, large-stall, and (G, K) barrier modules. Within @minimumnz's R1 file,
+      |A| >= 3 is reduced to leaf definitions OMA.R_arxiv_2407_01198_R1.H1 (minDegree >= 2|A| - 1)
       and OMA.R_arxiv_2407_01198_R1.H2 (|A| + 1 <= minDegree <= 2|A| - 2). Neither
       proofs/arxiv-2407.01198.R1.H1.lean nor proofs/arxiv-2407.01198.R1.H2.lean exists at
-      commit b2932978eb761a65453e8e626dc4d79e4d92a58e (or at main commit
-      906d85cf60bba8a74f31010a4a3fcda51ea8f352, tree 2edd6085a1f7eca0b3cb53536086f15af4fd8e98);
-      in a GitHub pull-request search of lefttosolve2/open-math-agents for "2407.01198" on
-      13 December 2026, open PR #188331 (head commit 969ea88328094a1e3b1419625c671840507ee2ae,
-      file blobs 4ece68633d3bd77d144e502239cc8dc5170a30ee and
-      978819542946e05bbf7cd2e6666beeaa5d24b1d8) treats |A| = 2, and open PRs #288058
-      (head commit 9df1d59bad65ea3b3e53e3f70554210a6ca12e0e, blob
-      04d7516658de3385c81dca1b16c161191ddf9b48) and #288562 (head commit
-      1a08f9568c0eac80647bc6549aee35e6bf3b1fff, blob 501f487ffd4c9aaa9c07126264788255cc5f2a84)
-      target H1 (Diwan's known 2|A| - 1 baseline), with no PR found for H2.
+      b2932978eb761a65453e8e626dc4d79e4d92a58e (or main commit
+      906d85cf60bba8a74f31010a4a3fcda51ea8f352, tree 2edd6085a1f7eca0b3cb53536086f15af4fd8e98).
+      Dated prior-art search record (2026-12-13 UTC across Palomar /api/v1/results and
+      recent.json through PALOMAR-2026-12-13-000048, GitHub repo/PR/code queries for
+      "2407.01198", "Arxiv2407_01198", "CyclesOfWeightDivisibleByK", "exists_cycle_weight_dvd",
+      "cycleWeight", "Diwan", formal-conjectures HEAD f35ed296fa0afc69dbb1706cc6f8f0120698d24e,
+      wiki.lefttosolve.com/api/problem/arxiv-2407.01198, arXiv Atom, Pith, Crossref, Zenodo,
+      DataCite, GitLab, and MathOverflow; Codeberg/Exa HTTP 429 and anti-bot HTML endpoints not
+      counted as zero hits, and private/unindexed/concurrent work undetermined): in
+      lefttosolve2/open-math-agents, open PR #188331 (@dynamicwebpaige,
+      https://github.com/lefttosolve2/open-math-agents/blob/969ea88328094a1e3b1419625c671840507ee2ae/reductions/arxiv-2407.01198.R1.lean
+      and
+      https://github.com/lefttosolve2/open-math-agents/blob/969ea88328094a1e3b1419625c671840507ee2ae/proofs/arxiv-2407.01198.R1.H1.lean)
+      introduces a competing |A| = 2 reduction naming Dirac's 1952 K_4-subdivision theorem H1,
+      whereas open PRs #288058
+      (https://github.com/lefttosolve2/open-math-agents/blob/9df1d59bad65ea3b3e53e3f70554210a6ca12e0e/proofs/arxiv-2407.01198.R1.H1.lean)
+      and #288562
+      (https://github.com/lefttosolve2/open-math-agents/blob/1a08f9568c0eac80647bc6549aee35e6bf3b1fff/proofs/arxiv-2407.01198.R1.H1.lean)
+      target H1 as Diwan's known 2|A| - 1 bound, with no PR found for H2.
 
 status:
   scope: >-
@@ -197,24 +232,28 @@ status:
     |A| + 1 for zero-sum simple cycles under pure edge weights in any finite elementary abelian
     2-group A with |A| >= 2 (an elementary bound also obtainable via longest-path prefix-sum
     pigeonhole; at |A| = 2 sharing degree bound 3 with Diwan's stronger vertex-plus-edge k = 2
-    theorem, and at |A| = 4 exceeded by classical K_4-subdivision cycle-space arguments giving
-    minimum degree >= 3);
+    theorem, and at |A| = 4 exceeded by Dirac's 1952 K_4-subdivision theorem and binary
+    cycle-space dimension giving minimum degree >= 3, cf. Diwan 2020);
     (4) exists_cycle_weight_dvd_four_of_even_vertex_weights, establishing sufficient
     minimum degree 5 for the k = 4 case when every vertex weight is even;
     (5) exists_cycle_weight_dvd_of_two_mul_sub_one, formalizing Diwan's Theorem 2
     (minimum degree >= 2k - 1 for all k >= 2); and
-    (6) exists_arbitrarily_large_sharpness, formalizing the star specialization
-    K_{k-1} vee K_{1,m} of Diwan's connected minimum-degree-k counterexample family under
-    unrestricted integer weights (wv in {0, 1}). Unselected internal modules under CyclesMod3/
+    (6) exists_arbitrarily_large_sharpness, asserting an existential connected counterexample
+    on Fin n (n >= N) at minimum degree k for arbitrary integer weights (proved in
+    CyclesMod3/Foundations.lean via the explicit star-join K_{k-1} vee K_{1,m} with binary
+    vertex weights wv in {0, 1} and we = 0, alongside the stronger unselected theorem
+    S1Graphs.sharpnessGraph_family_sharpness). Unselected internal modules under CyclesMod3/
     (zero sorry and zero native_decide across Solution.lean, CyclesMod3/*.lean, and Audit.lean)
     additionally prove the polymorphic finite-abelian-group 2|A| - 1 theorem
     (exists_zero_cycle_of_two_card_sub_one_le_minDegree), order-5 sharpness on K_5 - e at 9
-    edges vs. K_5 at 10 edges for k = 3, and the K-avoiding cycle barrier
-    diwanBarrierGraph_clique_removal_barrier on (K_{2k-4} + 2K_1) vee tK_1 at minimum degree
-    2k - 2 (complemented in paper/cycles-weight-divisible-by-3.pdf by an informal proof that
-    all four clauses A, B, C(r), and three-legged D(r) of Diwan's Lemma 3 fail on (G, K) when
-    minimum degree is lowered to 2k - 2 with Diwan's configuration thresholds retained).
-    Diwan's Question 2 for k >= 4 with unrestricted integer vertex weights remains open.
+    edges vs. K_5 at 10 edges for k = 3, diwanBarrierGraph_cycleWeight_eq_two_of_avoid_clique
+    (exact weight 2 on K-avoiding cycles), and diwanBarrierGraph_clique_removal_barrier
+    (packaging connectedness, minDegree = 2k - 2, (2k - 4)-clique K, and k-nondivisibility on
+    K-avoiding cycles of (K_{2k-4} + 2K_1) vee tK_1; complemented in Theorem 4.4(iii) of
+    paper/cycles-weight-divisible-by-3.pdf by an informal companion proof that all four
+    Configurations A, B, C(r), and D(r) of Diwan's Section 3 Definitions 1-4 fail on (G, K)
+    when Diwan's Lemma 3 degree hypothesis deg_G(u) >= 2k - 1 on u in V(G) \ V(K) is lowered
+    to 2k - 2). Diwan's Question 2 and edge-density question for unrestricted k >= 4 remain open.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -330,30 +369,38 @@ fidelity:
     2-group weights at sufficient bound |A| + 1 <= G.minDegree
     (exists_zero_edge_cycle_of_two_torsion, omitting vertex weights; at |A| = 2 sharing degree
     bound 3 with Diwan's stronger vertex-plus-edge k = 2 theorem, and at |A| = 4 exceeded by
-    classical K_4-subdivision cycle-space arguments giving minimum degree >= 3),
+    Dirac's 1952 K_4-subdivision theorem and binary cycle-space dimension giving
+    minimum degree >= 3, cf. Diwan 2020),
     even-vertex-weight k = 4 at sufficient bound 5 <= G.minDegree
     (exists_cycle_weight_dvd_four_of_even_vertex_weights), and Diwan's known 2k - 1 and
     minDegree = k baselines.
-    (4) Star specialization in exists_arbitrarily_large_sharpness: Diwan (arXiv:2407.01198v1,
-    Sections 1 and 4) states K_{k-1} vee T for any nontrivial tree T; exists_arbitrarily_large_sharpness
-    instantiates T as the star K_{1,m} on Fin (k + m) : Type (avoiding existential
-    quantification over Type*) with binary vertex weights wv in {0, 1} and we = 0, establishing
-    minDegree = k sharpness for unrestricted integer vertex-plus-edge weights.
+    (4) Existential signature vs. star-join implementation in exists_arbitrarily_large_sharpness:
+    Diwan (arXiv:2407.01198v1, Sections 1 and 4) constructs K_{k-1} vee T with binary vertex
+    weights wv in {0, 1} and we = 0 for any nontrivial tree T. The comparator-selected
+    declaration Arxiv2407_01198.exists_arbitrarily_large_sharpness states the existential
+    counterexample property above each size threshold N (existence of n >= N, connected
+    G : SimpleGraph (Fin n) with G.minDegree = k, and integer weights wv, we avoiding
+    k-divisible cycles, without fixing the graph or {0, 1} / zero-edge weights in its type),
+    while its Lean proof in CyclesMod3/Foundations.lean and the stronger unselected internal
+    theorem S1Graphs.sharpnessGraph_family_sharpness supply the explicit star-join K_{k-1} vee
+    K_{1,m} (m = max 1 N), binary vertex weights wv in {0, 1}, and zero edge weights we = 0.
     (5) Cyclic integer divisibility versus internal finite-abelian-group generality: comparator
     target exists_cycle_weight_dvd_of_two_mul_sub_one states Diwan's Theorem 2 for integer
     weights modulo k (corresponding to cyclic ZMod k), derived by specializing the unselected
     internal finite-abelian-group theorem S1Graphs.exists_zero_cycle_of_two_card_sub_one_le_minDegree
     in CyclesMod3/Diwan2kMinus1.lean ([AddCommGroup A] [Fintype A]).
     (6) Proof-method divergence from Diwan's auxiliary-clique Lemma 3 and scope of the (G, K)
-    barrier: whereas Diwan's Lemma 3 inducts on pairs (G, K) avoiding a clique K with Case 2
-    graph surgery, CyclesMod3/Diwan2kMinus1.lean, EvenParityK4.lean, and CycleMod3MinDeg4.lean
-    adapt @minimumnz's K-free Finset.exists_max_image vertex-deficit induction. In unselected
-    CyclesMod3/ExtremalAndBarriers.lean, diwanBarrierGraph_clique_removal_barrier proves
-    connectedness, minDegree = 2k - 2, clique size 2k - 4, and absence of a k-divisible cycle
-    in G - V(K) on (K_{2k-4} + 2K_1) vee tK_1, while Theorem 4.4(iii) of
-    paper/cycles-weight-divisible-by-3.pdf supplies the separate informal mathematical proof
-    that all four clauses A, B, C(r), and three-legged D(r) of Diwan's Lemma 3 fail on (G, K)
-    when minimum degree is lowered to 2k - 2 with Diwan's configuration thresholds retained.
+    barrier: whereas Diwan's Lemma 3 inducts on pairs (G, K) assuming deg_G(u) >= 2k - 1 for
+    every u in V(G) \ V(K) with Case 2 graph surgery, CyclesMod3/Diwan2kMinus1.lean,
+    EvenParityK4.lean, and CycleMod3MinDeg4.lean adapt @minimumnz's K-free
+    Finset.exists_max_image vertex-deficit induction. In unselected
+    CyclesMod3/ExtremalAndBarriers.lean, diwanBarrierGraph_cycleWeight_eq_two_of_avoid_clique
+    proves exact cycle weight 2 on K-avoiding cycles and diwanBarrierGraph_clique_removal_barrier
+    packages connectedness, minDegree = 2k - 2, clique size 2k - 4, and k-nondivisibility on
+    K-avoiding cycles of (K_{2k-4} + 2K_1) vee tK_1, while Theorem 4.4(iii) of
+    paper/cycles-weight-divisible-by-3.pdf supplies the separate informal companion proof that
+    all four Configurations A, B, C(r), and D(r) of Diwan's Section 3 Definitions 1-4 fail on
+    (G, K) when Diwan's outside-K degree bound is lowered from 2k - 1 to 2k - 2.
     (7) Independent Solution module hierarchy and witness separation: root Solution.lean imports
     the nine proof modules CyclesMod3/*.lean without importing Challenge.lean; Theorem 1.1
     uses kernel-checked (decide +kernel) finite witness tables in CoreClosureK3.lean and
@@ -380,8 +427,8 @@ review:
     (verify/verify_cycles_div_k.py), readme_check.py, paper_check.py, Palomar
     submission_contract and source_requirements validators, Phase P2/P7 prior-art and
     Phase P3/P5 semantic and skeptical audits, and read-only agent editorial reviews by
-    gemini-4-neon and OpenAI Codex CLI (gpt-6.2-sol), alongside author oversight by Lucas
-    Daniel Flowers. comparator.json selects the six Arxiv2407_01198.* targets for
+    gemini-4-neon and OpenAI Codex CLI (gpt-6.2-sol, medium reasoning effort), alongside author
+    oversight by Lucas Daniel Flowers. comparator.json selects the six Arxiv2407_01198.* targets for
     leanprover/comparator in the pinned GitHub Actions Palomar Mechanical Preflight workflow
     upon push of the reviewed revision. No independent external human peer review has taken
     place yet; beyond the documented search above, coverage across unindexed, private, or
@@ -433,20 +480,22 @@ alignment:
       status: "proved"
     - source: >-
         Ajit A. Diwan, arXiv:2407.01198v1 (1 July 2024), Section 1 (p. 2) and Section 4
-        (p. 14), restated via the star specialization T = K_{1,m} in Theorem 1.4(ii) and
-        Proposition 4.3(i) of paper/cycles-weight-divisible-by-3.pdf: for every k >= 2 and N,
-        the connected join K_{k-1} vee K_{1,m} on n >= N vertices has minimum degree k and
-        unrestricted integer weights (wv in {0, 1}, we = 0) admitting no simple cycle of
-        weight divisible by k.
+        (p. 14), restated as Theorem 1.4(ii) of paper/cycles-weight-divisible-by-3.pdf: the
+        comparator-selected signature asserts that for every k >= 2 and size threshold N, there
+        exists a connected simple graph on Fin n (n >= N) of minimum degree k with integer
+        weights (wv, we) admitting no simple cycle of weight divisible by k; its Lean proof
+        implementation in CyclesMod3/Foundations.lean and unselected
+        S1Graphs.sharpnessGraph_family_sharpness (Proposition 4.3(i)) supply the explicit
+        star-join K_{k-1} vee K_{1,m} with binary vertex weights wv in {0, 1} and we = 0.
       lean: "Arxiv2407_01198.exists_arbitrarily_large_sharpness"
       module: "Solution"
       status: "proved"
 
 acknowledgements: >-
-  Mathlib (v4.36.0); Ajit A. Diwan, Noga Alon, Michael Krivelevich, Guantao Chen, and Akira
-  Saito for the foundational weighted and modular cycle problems and theorems; the Formal
+  Mathlib (v4.36.0); Ajit A. Diwan, Noga Alon, Michael Krivelevich, G. A. Dirac, Guantao Chen,
+  and Akira Saito for the foundational weighted, modular, and subdivision theorems; the Formal
   Conjectures authors (Arav-Bhandari, Paul Lezeau, and bocowgill) for
-  FormalConjectures/Arxiv/2407.01198/CyclesOfWeightDivisibleByK.lean; @minimumnz and @max-otc
-  (lefttosolve2/open-math-agents) for the prior Lean 4 reduction and k = 2 proof; Google
-  Antigravity (gemini-4-carbon and gemini-4-neon, Google DeepMind); and OpenAI Codex CLI
-  (gpt-6.2-sol).
+  FormalConjectures/Arxiv/2407.01198/CyclesOfWeightDivisibleByK.lean; @minimumnz, @max-otc, and
+  Guillaume Baud and the Left to Solve contributors (lefttosolve2/open-math-agents) for the
+  prior Lean 4 reduction and k = 2 proof; Google Antigravity (gemini-4-carbon and gemini-4-neon,
+  Google DeepMind); and OpenAI Codex CLI (gpt-6.2-sol, medium reasoning effort).

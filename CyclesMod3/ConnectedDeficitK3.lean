@@ -1,6 +1,11 @@
 /-
 Copyright 2026 The Formal Conjectures Authors.
+Copyright 2026 Guillaume Baud and the Left to Solve contributors.
 Copyright 2026 Lucas Daniel Flowers.
+
+Portions adapted from `lefttosolve2/open-math-agents`
+(`reductions/arxiv-2407.01198.R1.lean`, commit `b2932978eb761a65453e8e626dc4d79e4d92a58e`,
+credited to `@minimumnz`), modified by Lucas Daniel Flowers.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -26,10 +31,11 @@ Connected `Finset V` deficit machinery over `ZMod 3` (`Arxiv/2407.01198`):
 
 1. **Connected `Finset V` infrastructure:**
    - `degIn`, `IsConnSet`, `isConnSet_univ_of_connected`, and `degIn_erase_add_ite`.
-   - `compOf` and `comp_erase_dichotomy`: erasing a vertex `v ∈ U` from a connected vertex set `U`
-     either leaves a single connected component `C = U.erase v`, or splits `U.erase v` into at
-     least two disjoint connected components `C, C₂ ⊆ U.erase v`, each containing a neighbor of `v`
-     and preserving `degIn G C_i u + m' u = degIn G U u + m u`.
+   - `compOf` and `comp_erase_dichotomy`: given a surviving neighbor `u₀ ∈ U.erase v` of `v`,
+     erasing `v ∈ U` from a connected vertex set `U` either leaves a single connected component
+     `C = U.erase v`, or splits `U.erase v` into at least two disjoint connected components
+     `C, C₂ ⊆ U.erase v`, each containing a neighbor of `v` and preserving
+     `degIn G C_i u + m' u = degIn G U u + m u`.
 2. **`ZMod 3` deficit configurations & lifts:**
    - `NoZeroEdgeCycle`, `ConfigA`, `ConfigB`, `ConfigC2`, `ConfigC3`, and `StalledC2`.
    - `lift_configA`, `lift_configB`, `lift_configC3`, `lift_configC2`, and
@@ -476,8 +482,8 @@ theorem lift_configB {V : Type*} [DecidableEq V] {G : SimpleGraph V} [DecidableR
   · simp only [hvx, hvy, ↓reduceIte] at hmx' hmy'
     exact Or.inl ⟨x, hxU, y, hyU, hxy, hmx', hmy'⟩
 
-/-- Lifting `ConfigC3 G w C m'` to `ConfigC3 G w U m` (closing through `v` when `G.Adj v x ∧ G.Adj v y`
-contradicts `NoZeroEdgeCycle`). -/
+/-- Lifting `ConfigC3 G w C m'` to `ConfigC3 G w U m` (closing through `v` when
+`G.Adj v x ∧ G.Adj v y` contradicts `NoZeroEdgeCycle`). -/
 theorem lift_configC3 {V : Type*} [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj]
     {w : Sym2 V → ZMod 3} {U C : Finset V} {m : V → ℕ} {v : V}
     (hno : NoZeroEdgeCycle G w) (hvU : v ∈ U) (hvmax : ∀ u ∈ U, m u ≤ m v)

@@ -7,8 +7,8 @@ Checks:
    all 3^10 = 59,049 Z/3Z edge weightings admit a zero-sum simple cycle.
 2. Order-5 edge threshold (9 vs. 10 edges): verifies K_5 - e (9 edges, minDegree = 3) admits 24
    zero-cycle-free Z/3Z pure edge weightings AND directly tests both the explicit vertex-weighted
-   witness (wv = [0,0,1,1,0], we = 0) and explicit pure-edge witness (wv = 0,
-   we(uv) = 2*(wv(u) + wv(v)) mod 3) formalized in ExtremalAndBarriers.lean.
+   witness (wv0 = [0,0,1,1,0], we = 0) and explicit pure-edge witness (wv = 0,
+   we(uv) = 2*(wv0(u) + wv0(v)) mod 3) formalized in ExtremalAndBarriers.lean.
 3. Escaping cores, allowed-root 2-path-weight invariants, and 7-edge contrast for k = 3:
    verifies K_4 - e (diamond, C^) has 72 zero-cycle-free Z/3Z edge weightings (2 escaping at
    base deficit m_0(u) = 4 - deg(u)), K_4 (C~) has 42 (6 escaping), 3-part-joined D]w = K_{2,3} + e
@@ -16,8 +16,8 @@ Checks:
    zero-cycle-free weightings satisfy ConfigC2 on its three degree-2 vertices), and verifies that
    every allowed root of every escaping weighting reaches each degree-3 non-root vertex via >= 2
    distinct path weights.
-4. Infinite counterexample family K_{k-1} v K_{1,m} (minDegree = k, unrestricted integer weights):
-   verifies 0 cycles divisible by k across k = 2..6 and m = 1..4.
+4. Infinite counterexample family K_{k-1} v K_{1,m} (minDegree = k, unrestricted integer weights;
+   3n - 6 edges at k = 3): verifies 0 cycles divisible by k across k = 2..6 and m = 1..4.
 5. Modulo-4 algebraic Case 1.3 stall counts: verifies 0 pure-edge Z/4Z stalls across the 16 pairs
    in (Z/4Z)^2 (general 2-torsion groups with a + a = 0 follow from the group identity
    -(e_x + e_y) = e_x + e_y), 48 algebraic rank-3 stalls across the 128 binary-vertex tuples in
@@ -113,10 +113,10 @@ def count_zero_free_zmod3(n: int, edges: List[Edge]) -> int:
 
 def check_k5_minus_e_explicit_witnesses(edges: List[Edge]) -> Dict[str, int]:
     cycs = simple_cycles(5, edges)
-    wv = [0, 0, 1, 1, 0]
-    we_pure = {norm_edge(u, v): (2 * (wv[u] + wv[v])) % 3 for u, v in edges}
+    wv0 = [0, 0, 1, 1, 0]
+    we_pure = {norm_edge(u, v): (2 * (wv0[u] + wv0[v])) % 3 for u, v in edges}
     for cyc_verts, cyc_edges in cycs:
-        assert sum(wv[u] for u in cyc_verts) % 3 != 0
+        assert sum(wv0[u] for u in cyc_verts) % 3 != 0
         assert sum(we_pure[e] for e in cyc_edges) % 3 != 0
     return {
         "cycles_checked": len(cycs),
@@ -194,6 +194,8 @@ def check_sharpness_family() -> Dict[str, int]:
                     if u < k - 1 or (u == k - 1 and v >= k):
                         edges.append((u, v))
             assert min_degree(n, edges) == k, f"minDegree mismatch for k={k}, m={m}"
+            if k == 3:
+                assert len(edges) == 3 * n - 6, f"edge count mismatch for k=3, n={n}"
             wv = [1 if u < k - 1 else 0 for u in range(n)]
             for cyc_verts, _ in simple_cycles(n, edges):
                 total = sum(wv[u] for u in cyc_verts)

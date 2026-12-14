@@ -1,6 +1,11 @@
 /-
 Copyright 2026 The Formal Conjectures Authors.
+Copyright 2026 Guillaume Baud and the Left to Solve contributors.
 Copyright 2026 Lucas Daniel Flowers.
+
+Portions adapted from `lefttosolve2/open-math-agents`
+(`reductions/arxiv-2407.01198.R1.lean`, commit `b2932978eb761a65453e8e626dc4d79e4d92a58e`,
+credited to `@minimumnz`), modified by Lucas Daniel Flowers.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.

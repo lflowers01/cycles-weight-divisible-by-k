@@ -1,6 +1,11 @@
 /-
 Copyright 2026 The Formal Conjectures Authors.
+Copyright 2026 Guillaume Baud and the Left to Solve contributors.
 Copyright 2026 Lucas Daniel Flowers.
+
+Portions adapted from `lefttosolve2/open-math-agents`
+(`reductions/arxiv-2407.01198.R1.lean`, commit `b2932978eb761a65453e8e626dc4d79e4d92a58e`,
+credited to `@minimumnz`), modified by Lucas Daniel Flowers.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -44,6 +49,24 @@ Shared path-and-cycle algebraic infrastructure (`Arxiv/2407.01198`):
    - `completeGraph_fin5_exists_cycle_weight_dvd_three`: proved via
      `three_dvd_cycleWeight_iff_sum_absorbedEdgeWeight_eq_zero` and a 20-cycle kernel-checked
      (`decide +kernel`, purely kernel-reduced) cover over `ZMod 3` edge weights of `K_5`.
+4. **Provenance (adapted vs. independent proof code):**
+   - *Adapted from `@minimumnz`* (`lefttosolve2/open-math-agents`,
+     `reductions/arxiv-2407.01198.R1.lean` at commit
+     `b2932978eb761a65453e8e626dc4d79e4d92a58e`, Apache-2.0): external-vertex cycle closure
+     (`cons_concat_isCycle`, `cycleWeightGroup_cons_concat`, `cons_concat_isCycle_and_weight`,
+     extended here with `sum_edges_cons_concat`) and Section 2's order-`2` `K`-free
+     `Finset.exists_max_image` vertex-deficit induction (`card_two_eq_zero_or_eq_zero`,
+     `deficit_induction`, `exists_cycle_cycleWeightGroup_eq_zero_of_card_two`, and
+     `exists_cycle_weight_dvd_two`, generalized from `Fin n` to `{V : Type*} [DecidableEq V]` and
+     refactored via `exp_two_triad_contradiction`).
+   - *Independently implemented here:* pure-edge and two-path concatenation/reversal algebra
+     (`edgePathWeight*`, `two_disjoint_paths_isCycle_and_weight`,
+     `cycleWeightGroup_append_reverse`, using standard walk-splitting and endpoint-subtraction
+     identities independently of `open-math-agents` PR `#188331`), `Fintype` pigeonhole closure
+     lemmas (`exists_zero_of_card_eq`, `exists_index_add_eq_zero_of_injective`,
+     `exists_zero_cycle_of_distinct_paths_vertex_cap`,
+     `exists_zero_edge_cycle_of_distinct_paths_cap`), and Section 3's kernel-checked 20-cycle
+     `K_5` cover (`k5AllAssignments`, `completeGraph_fin5_exists_cycle_weight_dvd_three`).
 -/
 
 @[expose] public section
@@ -711,7 +734,8 @@ private def allNat3 (f : ℕ → Bool) : Bool :=
 private lemma allNat3_iff (f : ℕ → Bool) :
     allNat3 f = true ↔ ∀ x : ℕ, x < 3 → f x = true := by
   simp only [allNat3, Bool.and_eq_true]
-  refine ⟨fun ⟨⟨h0, h1⟩, h2⟩ x hx => ?_, fun h => ⟨⟨h 0 (by omega), h 1 (by omega)⟩, h 2 (by omega)⟩⟩
+  refine ⟨fun ⟨⟨h0, h1⟩, h2⟩ x hx => ?_,
+    fun h => ⟨⟨h 0 (by omega), h 1 (by omega)⟩, h 2 (by omega)⟩⟩
   have hcases : x = 0 ∨ x = 1 ∨ x = 2 := by omega
   rcases hcases with rfl | rfl | rfl
   · exact h0

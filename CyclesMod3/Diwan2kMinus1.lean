@@ -1,6 +1,11 @@
 /-
 Copyright 2026 The Formal Conjectures Authors.
+Copyright 2026 Guillaume Baud and the Left to Solve contributors.
 Copyright 2026 Lucas Daniel Flowers.
+
+Portions adapted from `lefttosolve2/open-math-agents`
+(`reductions/arxiv-2407.01198.R1.lean`, commit `b2932978eb761a65453e8e626dc4d79e4d92a58e`,
+credited to `@minimumnz`), modified by Lucas Daniel Flowers.
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -1036,7 +1041,8 @@ theorem exists_zero_cycle_fin {A : Type*} [AddCommGroup A] [Fintype A]
 
 end Diwan2kMinus1
 
-/-- **Diwan's Theorem 2 (Abelian-Group Formulation; Ajit A. Diwan, `arXiv:2407.01198v1`, Theorem 2):**
+/-- **Diwan's Theorem 2 (Abelian-Group Formulation; Ajit A. Diwan, `arXiv:2407.01198v1`,
+Theorem 2):**
 Every finite undirected graph `G` with vertex weights `wv : V → A` and edge weights
 `we : Sym2 V → A` in a finite abelian group `A` of order `2 ≤ Fintype.card A` and minimum degree
 `2 * Fintype.card A - 1 ≤ G.minDegree` contains a simple cycle of zero total weight
