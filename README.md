@@ -1,6 +1,6 @@
 # Lean 4 Proof of Diwan's Modulo-3 Weighted Cycle Conjecture at Minimum Degree 4
 
-[![Palomar Mechanical Preflight](https://github.com/lflowers01/cycles-weight-divisible-by-k/actions/workflows/palomar-preflight.yml/badge.svg)](https://github.com/lflowers01/cycles-weight-divisible-by-k/actions/workflows/palomar-preflight.yml)
+[![Palomar Mechanical Preflight](https://github.com/lflowers01/cycles-weight-divisible-by-k/actions/workflows/palomar-preflight.yml/badge.svg)](https://github.com/lflowers01/cycles-weight-divisible-by-k/actions/workflows/palomar-preflight.yml) [![Palomar registered](https://img.shields.io/badge/Palomar-registered%20%C2%B7%20PALOMAR--2026--12--18--000100-2ea44f)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-18-000100) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25518532.svg)](https://doi.org/10.5281/zenodo.25518532)
 
 **Author & Maintainer:** Lucas Daniel Flowers (Purdue University, `lflowers01`)  
 **AI Co-Investigator & Formalization System:** AI assistance only (not co-authorship; sole human author and maintainer above): Google Antigravity (`gemini-4-carbon`, Google DeepMind, via T3 Code), with read-only agent reviews by `gemini-4-neon` and OpenAI Codex CLI (`gpt-6.2-sol`, `medium` reasoning effort; distinct from human peer review)  
